@@ -35,24 +35,6 @@ export const isSyncFunction = value =>
   !isAsyncGeneratorFunction(value) &&
   !isClass(value) // ?
 
-export const open = Object.assign(
-  (...args) => {
-    const value = window.open(...args)
-
-    if (isNull(value)) prompt(undefined, args[0])
-
-    return value
-  },
-  {
-    objectURL: (...args) => {
-      const url = URL.createObjectURL(...args)
-
-      open(url)
-      URL.revokeObjectURL(url)
-    }
-  }
-)
-
 export const isWordChar = value => isString(value) && isWordCharacter(value)
 
 export const fileSaver = async (data, fileName) => {

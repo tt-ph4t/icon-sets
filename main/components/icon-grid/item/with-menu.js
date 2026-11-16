@@ -30,7 +30,6 @@ import {
   getIconFilePaths,
   hasValues,
   numbers,
-  open,
   sizeLabel
 } from '../../../misc'
 import {
@@ -39,6 +38,7 @@ import {
   EMPTY,
   ICONIFY_API_URLS
 } from '../../../misc/constants'
+import {openInNewTab} from '../../../misc/open-in-new-tab'
 import {parseIconName} from '../../../misc/parse-icon-name'
 import {prettyBytes} from '../../../misc/pretty-bytes'
 import {takumi} from '../../../misc/takumi'
@@ -163,7 +163,7 @@ export default Component =>
                         {
                           label: 'View',
                           onClick: () => {
-                            open.objectURL(icon.blob)
+                            openInNewTab.objectURL(icon.blob)
                           }
                         },
                         {
@@ -189,7 +189,7 @@ export default Component =>
                       compact([
                         {
                           label: 'View',
-                          onClick: open.objectURL
+                          onClick: openInNewTab.objectURL
                         },
                         ClipboardItem.supports(b) && {
                           label: 'Copy',

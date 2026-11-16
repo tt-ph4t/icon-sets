@@ -7,8 +7,8 @@ import {Menu} from '../../components/menu'
 import {useTheme} from '../../components/theme'
 import {ToolbarButton} from '../../components/toolbar-button'
 import {component} from '../../hocs'
-import {open} from '../../misc'
 import {GITHUB_URL} from '../../misc/constants'
+import {openInNewTab} from '../../misc/open-in-new-tab'
 import {takumi} from '../../misc/takumi'
 import Font from './font'
 
@@ -93,7 +93,7 @@ export default component(({menu, ...props}) => {
         {
           label: 'GitHub',
           onClick: () => {
-            open(GITHUB_URL)
+            openInNewTab(GITHUB_URL)
           }
         },
         ...castArray(menu)
