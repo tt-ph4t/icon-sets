@@ -3,6 +3,10 @@ import {useQuery, useQueryClient} from '@tanstack/react-query'
 import {useDocumentVisibility, useNetwork, useRafInterval} from 'ahooks'
 import {castArray} from 'es-toolkit/compat'
 import {find, map, pipe} from 'es-toolkit/fp'
+import {
+  cancelIdleCallback,
+  requestIdleCallback
+} from 'foxact/request-idle-callback'
 import ms from 'ms'
 
 import {Menu} from '../../components/menu'

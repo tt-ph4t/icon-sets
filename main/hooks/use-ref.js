@@ -18,7 +18,7 @@ export const useRef = (getValue = defaults.ref.getValue) => {
   if (ref.current === defaults.ref.value) ref.current = getValue()
 
   useUnmount(() => {
-    requestIdleCallback(() => {
+    queueMicrotask(() => {
       ref.current = defaults.ref.value
     })
   })

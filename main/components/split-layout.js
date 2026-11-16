@@ -7,6 +7,10 @@ import {
 import {useSetState} from 'ahooks'
 import {play} from 'cuelume'
 import {asyncNoop, delay, omit} from 'es-toolkit'
+import {
+  cancelIdleCallback,
+  requestIdleCallback
+} from 'foxact/request-idle-callback'
 import React from 'react'
 
 import {component} from '../hocs'
