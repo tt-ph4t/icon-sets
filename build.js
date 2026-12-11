@@ -6,12 +6,14 @@ import {
 } from "@iconify/utils";
 import msgpack from "@msgpack/msgpack";
 import { sentenceCase } from "change-case";
-import { isEqual, isPlainObject, mapValues, pick, uniqWith } from "es-toolkit";
+import { identity, isPlainObject, mapValues } from "es-toolkit";
 import { size } from "es-toolkit/compat";
+import { map, pick, pipe } from "es-toolkit/fp";
 import { sort } from "fast-sort";
 import has from "has-values";
 import mapObject, { mapObjectSkip } from "map-obj";
 import fs from "node:fs";
+import path from "node:path";
 import ProgressBar from "progress";
 import spdxLicenseList from "spdx-license-list";
 import pkg from "./package.json" with { type: "json" };
@@ -20,12 +22,15 @@ const dataDir = "data";
 
 const sortKeys = (value, options = {}) => {
   const { order = "asc", deep = false, by } = options;
-  const a = sort(Object.entries(value))[order](by);
 
-  return Object.fromEntries(
+  return pipe(
+    value,
+    Object.entries,
+    (a) => sort(a)[order](by),
     deep
-      ? a.map(([a, b]) => [a, isPlainObject(b) ? sortKeys(b, options) : b])
-      : a,
+      ? map(([a, b]) => [a, isPlainObject(b) ? sortKeys(b, options) : b])
+      : identity,
+    Object.fromEntries,
   );
 };
 
@@ -33,7 +38,10 @@ const writeFileSync = (file, data) => {
   fs.writeFileSync(`${file}.msgpack`, msgpack.encode(data));
 };
 
-fs.copyFileSync("node_modules/@iconify/json/collections.md", "readme.md");
+fs.copyFileSync(
+  path.join("node_modules", "@iconify", "json", "collections.md"),
+  "readme.md",
+);
 
 fs.rmSync(dataDir, {
   recursive: true,
@@ -44,17 +52,6 @@ fs.mkdirSync(dataDir);
 
 const collections = await lookupCollections();
 
-const filteredCollections = Object.fromEntries(
-  uniqWith(
-    Object.entries(collections),
-    ([, a], [, b]) =>
-      ["name", "total", "version", "author", "license"].every((key) =>
-        isEqual(a[key], b[key]),
-      ) &&
-      (a.hidden || b.hidden),
-  ),
-);
-
 const progressBar = new ProgressBar(
   ":current/:total icon sets :percent :etas | :iconSetName (:iconCount icons)",
   {
@@ -62,17 +59,19 @@ const progressBar = new ProgressBar(
   },
 );
 
-progressBar.interrupt(`v${pkg.devDependencies["@iconify/json"]}`);
+progressBar.interrupt(`@iconify/json v${pkg.devDependencies["@iconify/json"]}`);
 
 writeFileSync(
-  `${dataDir}/index`,
-  sortKeys(
-    Object.fromEntries(
-      await Promise.all(
-        Object.keys(collections).map(async (name) => {
+  path.join(dataDir, "index"),
+  pipe(
+    await Promise.all(
+      pipe(
+        collections,
+        Object.keys,
+        map(async (name) => {
           const collection = collections[name];
           const iconSet = validateIconSet(await lookupCollection(name));
-          const iconSetPath = `${dataDir}/${iconSet.prefix}`;
+          const iconSetPath = path.join(dataDir, iconSet.prefix);
 
           delete collection.samples;
 
@@ -81,16 +80,16 @@ writeFileSync(
           });
 
           await parseIconSetAsync(iconSet, (iconName, iconData) => {
-            writeFileSync(`${iconSetPath}/${iconName}`, iconData);
+            writeFileSync(path.join(iconSetPath, iconName), iconData);
           });
 
-          const value = [
+          const iconSetEntry = [
             iconSet.prefix,
             {
               ...collection,
               chars: iconSet.chars ?? {},
-              aliases: mapObject(getIconsTree(iconSet), (a, b) =>
-                has(b) ? [a, b] : mapObjectSkip,
+              aliases: pipe(iconSet, getIconsTree, (a) =>
+                mapObject(a, (a, b) => (has(b) ? [a, b] : mapObjectSkip)),
               ),
               categories: iconSet.categories ?? {},
               category: iconSet.info.category ?? "Uncategorised",
@@ -114,30 +113,35 @@ writeFileSync(
               tags: sort(iconSet.info.tags ?? []).asc(),
               version: iconSet.info.version ?? "None",
               prefixes: iconSet.prefixes ?? {},
-              ...pick(iconSet, [
-                "lastModified",
-                "prefix",
-                "left",
-                "provider",
-                "top",
-                "width",
-              ]),
-              icons: sort(Object.keys(iconSet.icons)).asc(),
+              ...pipe(
+                iconSet,
+                pick([
+                  "lastModified",
+                  "prefix",
+                  "left",
+                  "provider",
+                  "top",
+                  "width",
+                ]),
+              ),
+              icons: pipe(iconSet.icons, Object.keys, (a) => sort(a).asc()),
             },
           ];
 
           progressBar.tick({
-            iconSetName: value[1].name,
-            iconCount: size(value[1].icons),
+            iconSetName: iconSetEntry[1].name,
+            iconCount: size(iconSetEntry[1].icons),
           });
 
-          return value;
+          return iconSetEntry;
         }),
       ),
     ),
-    {
-      deep: true,
-      by: ([, iconSet]) => iconSet.name,
-    },
+    Object.fromEntries,
+    (a) =>
+      sortKeys(a, {
+        deep: true,
+        by: ([, iconSet]) => iconSet.name,
+      }),
   ),
 );
