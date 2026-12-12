@@ -17,14 +17,14 @@ import withQueryBoundary from './with-query-boundary'
 
 const Badge = Object.assign(
   component(({color, ...props}) => (
-    <Slot.Cuelume.Press
+    <Slot
       style={
         hasValues(color) && {
           '--vscode-icon-foreground': color
         }
       }>
       <VscodeIcon name='circle-filled' size={13} {...props} />
-    </Slot.Cuelume.Press>
+    </Slot>
   )),
   {
     Customized: component(props => {

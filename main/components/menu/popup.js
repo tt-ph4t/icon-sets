@@ -68,22 +68,20 @@ const Item = Object.assign(
           style={{
             position: 'relative'
           }}>
-          <Slot.Cuelume.Hover
+          <Slot
             onPointerEnter={() => {
               setSelected(true)
             }}
             onPointerLeave={() => {
               setSelected(false)
             }}>
-            <Slot.Cuelume.Press>
-              <VscodeContextMenuItem
-                disabled={disabled}
-                keybinding={keybinding}
-                selected={selected}
-                {...props}
-              />
-            </Slot.Cuelume.Press>
-          </Slot.Cuelume.Hover>
+            <VscodeContextMenuItem
+              disabled={disabled}
+              keybinding={keybinding}
+              selected={selected}
+              {...props}
+            />
+          </Slot>
           {checked && <Icon disabled={disabled} name='check' />}
           {checked ||
             (hasValues(icon) && <Icon disabled={disabled} name={icon} />)}

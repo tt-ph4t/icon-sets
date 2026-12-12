@@ -17,7 +17,6 @@
     background-image: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2IDYiIHg9IjBweCIgeT0iMHB4IiB3aWR0aD0iNnB4IiBoZWlnaHQ9IjZweCI+PHBhdGggZD0iTSA2IDYgTCAwIDYgTCAwIDQuMiBMIDQgNC4yIEwgNC4yIDQuMiBMIDQuMiAwIEwgNiAwIEwgNiA2IEwgNiA2IFoiIGZpbGw9IiNmZjAwYWEiLz48L3N2Zz4=');
     filter: drop-shadow(0 0 6px var(--cyber-magenta));
     opacity: 0.8;
-    opacity: 1;
     transition:
       filter 0.2s ease,
       opacity 0.2s ease;
@@ -27,5 +26,9 @@
       filter: drop-shadow(0 0 4px var(--cyber-cyan));
       opacity: 1;
     } */
+  }
+
+  .react-resizable-handle {
+    opacity: 1;
   }
 }

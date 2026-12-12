@@ -5,7 +5,6 @@ import {
   VscodeSplitLayout
 } from '@vscode-elements/react-elements'
 import {useSetState} from 'ahooks'
-import {play} from 'cuelume'
 import {asyncNoop, delay, omit} from 'es-toolkit'
 import {
   cancelIdleCallback,
@@ -121,7 +120,6 @@ export const SplitLayout = component(
     return (
       <Slot
         onVscSplitLayoutChange={event => {
-          play('release')
           setState(event.detail)
         }}>
         <VscodeSplitLayout

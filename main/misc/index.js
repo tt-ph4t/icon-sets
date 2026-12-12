@@ -13,7 +13,6 @@ import {
 } from '@sindresorhus/is'
 import {downloadZip} from 'client-zip'
 import copyToClipboard from 'copy-to-clipboard'
-import {play} from 'cuelume'
 import {omit} from 'es-toolkit'
 import {castArray} from 'es-toolkit/compat'
 import {filter, map, pipe, take} from 'es-toolkit/fp'
@@ -79,18 +78,12 @@ export const validateIconId = iconId =>
 export const filterValidIconIds = iconIds =>
   castArray(iconIds).filter(validateIconId)
 
-export const copy = async (value, options) => {
-  const isCopied = await copyToClipboard(value, {
+export const copy = async (value, options) => ({
+  isCopied: await copyToClipboard(value, {
     fallbackToPrompt: true,
     ...options
   })
-
-  if (isCopied) play('success')
-
-  return {
-    isCopied
-  }
-}
+})
 
 export const getIconFilePaths = cache(
   (icon, extension) => {

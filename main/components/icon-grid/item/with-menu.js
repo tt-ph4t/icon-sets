@@ -531,17 +531,15 @@ export default Component =>
           }
         ]}
         render={
-          <Slot.Cuelume.Hover
+          <Slot
             style={{
               position: 'relative'
             }}
           />
         }>
-        <Slot.Cuelume.Press>
-          <div {...props}>
-            <Component />
-          </div>
-        </Slot.Cuelume.Press>
+        <div {...props}>
+          <Component />
+        </div>
       </Menu>
     )
   })

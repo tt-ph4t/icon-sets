@@ -30,11 +30,11 @@ export const Collapsible = component(
     )
 
     return (
-      <Slot.Cuelume.Press ref={ref}>
+      <Slot ref={ref}>
         <VscodeCollapsible alwaysShowHeaderActions open={open} {...props}>
           {open && children}
         </VscodeCollapsible>
-      </Slot.Cuelume.Press>
+      </Slot>
     )
   }
 )

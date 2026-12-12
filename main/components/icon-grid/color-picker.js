@@ -15,7 +15,6 @@ import {
   THEME
 } from '../../misc/constants'
 import {Clipboard} from '../clipboard'
-import {ColorPicker} from '../color-picker'
 import {Popover} from '../popover'
 import {Slot} from '../slot'
 import {ToolbarButton} from '../toolbar-button'
@@ -62,8 +61,7 @@ const Pickers = component(props => {
   return (
     <>
       <Slot onChange={onChange} style={THEME.CARD_STYLE}>
-        <ColorPicker
-          as={Sketch}
+        <Sketch
           color={color.current}
           editableDisable={false}
           presetColors={false}
@@ -77,7 +75,7 @@ const Pickers = component(props => {
           ...THEME.CARD_STYLE,
           padding: 'calc(var(--SPACING) * 2)'
         }}>
-        <ColorPicker as={Compact} color={color.current} {...props} />
+        <Compact color={color.current} {...props} />
       </Slot>
     </>
   )

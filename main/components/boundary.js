@@ -1,5 +1,4 @@
 import {useQueryClient} from '@tanstack/react-query'
-import {play} from 'cuelume'
 import React from 'react'
 import {ErrorBoundary} from 'react-error-boundary'
 
@@ -8,29 +7,17 @@ import {component} from '../hocs'
 import {DEFAULT_QUERY_OPTIONS} from '../misc/constants'
 import {Slot} from './slot'
 
-const ErrorBoundaryProps = {
-  FallbackComponent: component(({error, resetErrorBoundary}) => (
-    <Fallback.Error error={error} onRetry={resetErrorBoundary} />
-  )),
-  onError: () => {
-    play('error')
-  }
-}
+const FallbackComponent = component(({error, resetErrorBoundary}) => (
+  <Fallback.Error error={error} onRetry={resetErrorBoundary} />
+))
 
 export const Boundary = Object.assign(
   component(({children, fallback = Fallback.ProgressBar, ...props}) => (
-    <Boundary.Error
-      FallbackComponent={ErrorBoundaryProps.FallbackComponent}
-      {...props}>
+    <ErrorBoundary FallbackComponent={FallbackComponent} {...props}>
       <React.Suspense fallback={fallback}>{children}</React.Suspense>
-    </Boundary.Error>
+    </ErrorBoundary>
   )),
   {
-    Error: component(props => (
-      <Slot onError={ErrorBoundaryProps.onError}>
-        <ErrorBoundary {...props} />
-      </Slot>
-    )),
     Query: component(
       ({
         fallback = Fallback.ProgressBar,

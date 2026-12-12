@@ -1,3 +1,4 @@
+import {useHeldKeys} from '@tanstack/react-hotkeys'
 import {useIsFetching, useQueryClient} from '@tanstack/react-query'
 import {VscodeToolbarContainer} from '@vscode-elements/react-elements'
 import {useNetwork} from 'ahooks'
@@ -5,22 +6,28 @@ import {castArray} from 'es-toolkit/compat'
 
 import {Devtools} from '../../components/devtools'
 import {IconGrid} from '../../components/icon-grid'
+import {Kbd} from '../../components/kbd'
 import {Slot} from '../../components/slot'
 import {ToolbarButton} from '../../components/toolbar-button'
 import {component} from '../../hocs'
+import {hasValues} from '../../misc'
 import {pluralize} from '../../misc/pluralize'
 import PageContext from '../context'
 import Layout from '../layout'
 import AllIconQueries from './all-icon-queries'
-import Cuelume from './cuelume'
 import FailedQueries from './failed-queries'
 import Font from './font'
 import Fps from './fps'
-import heldKeys from './held-keys'
 import PrefetchIcons from './prefetch-icons'
 import Settings from './settings'
 
 useNetwork
+
+const HeldKeys = component(props => {
+  const heldKeys = useHeldKeys()
+
+  return hasValues(heldKeys) && <Kbd keys={heldKeys} {...props} />
+})
 
 const FetchingQueries = component(props => {
   const isFetching = Boolean(useIsFetching())
@@ -59,7 +66,7 @@ export default component(({menu}) => (
         flexDirection: 'column',
         gap: 'var(--SPACING)'
       }}>
-      {heldKeys}
+      <HeldKeys />
       <FetchingQueries />
       <FailedQueries />
       <Fps />
@@ -67,7 +74,6 @@ export default component(({menu}) => (
         <Settings menu={castArray(menu)} />
         <Layout.SidebarRightToggle />
         <Devtools.Toggle />
-        <Cuelume />
         <IconGrid.Search>
           <PrefetchIcons.Actions />
           <AllIconQueries />

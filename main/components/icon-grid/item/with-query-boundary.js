@@ -13,7 +13,7 @@ import {Slot} from '../../slot'
 import Context from './context'
 
 const Fallback = component(({children, ...props}) => (
-  <Slot.Cuelume.Hover
+  <Slot
     style={{
       userSelect: 'none'
     }}>
@@ -22,7 +22,7 @@ const Fallback = component(({children, ...props}) => (
       render={<span>{children.slice(0, 3)}</span>}
       {...props}
     />
-  </Slot.Cuelume.Hover>
+  </Slot>
 ))
 
 export default Component =>
