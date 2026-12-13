@@ -36,10 +36,8 @@ createRoot(document.querySelector('#root')).render(
     </div>
     <link
       href={codiconUrl}
-
       // https://vscode-elements.github.io/components/icon
       id='vscode-codicon-stylesheet'
-
       rel='stylesheet'
     />
     <ScrollLock />

@@ -5,7 +5,7 @@ import {
 } from '@vscode-elements/react-elements'
 
 import {Button} from '../../../components/button'
-import {Popover} from '../../../components/popover'
+import {HoverCard} from '../../../components/hover-card'
 import {component} from '../../../hocs'
 import {DEFAULT_QUERY_OPTIONS} from '../../../misc/constants'
 import {pluralize} from '../../../misc/pluralize'
@@ -50,8 +50,8 @@ const Label = component(props => {
 })
 
 export default (
-  <Popover
-    popupRender={
+  <HoverCard
+    content={
       <>
         <div
           style={{
@@ -67,5 +67,5 @@ export default (
     }
     render={<VscodeToolbarContainer />}>
     <Label />
-  </Popover>
+  </HoverCard>
 )
