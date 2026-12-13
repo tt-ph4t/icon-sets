@@ -15,7 +15,7 @@ import {Slot} from './slot'
 const style = (
   <style>
     {`
-[data-slot='hover-card-content'][popover] {
+[data-slot='hover-card-content'] {
   background: unset;
   border: unset;
   padding: unset;
@@ -27,8 +27,8 @@ const contentWrapper = children => (
   <VscodeFormContainer style={THEME.CARD_STYLE}>
     <VscodeFormGroup
       style={{
-        maxHeight: 'calc(var(--HEIGHT) / 1.4)',
-        maxWidth: 'calc(var(--WIDTH) / 3)',
+        maxHeight: 'calc(var(--height) / 1.4)',
+        maxWidth: 'calc(var(--width) / 3)',
         overflow: 'auto'
       }}
       variant='settings-group'>

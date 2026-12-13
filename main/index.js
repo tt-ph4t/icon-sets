@@ -26,9 +26,9 @@ createRoot(document.querySelector('#root')).render(
       style={{
         alignItems: 'center',
         display: 'flex',
-        height: 'var(--HEIGHT)',
+        height: 'var(--height)',
         justifyContent: 'center',
-        width: 'var(--WIDTH)'
+        width: 'var(--width)'
       }}>
       <Boundary fallback={<ProgressRing>Loading</ProgressRing>}>
         <Page />

@@ -67,7 +67,7 @@ export default () => {
           <>
             <Layout
               style={{
-                height: 'calc(var(--SIDEBAR-CONTENT-HEIGHT) * 1.5)'
+                height: 'calc(var(--sidebar-content-height) * 1.5)'
               }}>
               <VList data={ids}>
                 {(id, index) => (

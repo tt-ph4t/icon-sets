@@ -22,8 +22,8 @@ const popupRender = <VscodeFormContainer style={THEME.CARD_STYLE} />
 const groupRender = (
   <VscodeFormGroup
     style={{
-      maxHeight: 'calc(var(--SPACING) * 120)',
-      maxWidth: 'calc(var(--SPACING) * 75)', // virtua ?
+      maxHeight: 'calc(var(--spacing) * 120)',
+      maxWidth: 'calc(var(--spacing) * 75)', // virtua ?
       overflow: 'auto',
       padding: 'unset'
     }}

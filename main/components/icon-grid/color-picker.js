@@ -73,7 +73,7 @@ const Pickers = component(props => {
         onChange={onChange}
         style={{
           ...THEME.CARD_STYLE,
-          padding: 'calc(var(--SPACING) * 2)'
+          padding: 'calc(var(--spacing) * 2)'
         }}>
         <Compact color={color.current} {...props} />
       </Slot>
@@ -157,7 +157,7 @@ export default component(props => {
             style={{
               display: 'flex',
               flexDirection: 'column',
-              gap: 'calc(var(--SPACING) * 2)'
+              gap: 'calc(var(--spacing) * 2)'
             }}>
             <Pickers {...props} />
           </div>

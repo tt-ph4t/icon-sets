@@ -34,9 +34,9 @@ export const Devtools = Object.assign(
       <>
         <VscodeDevToolbar
           style={{
-            bottom: 'calc(var(--SPACING) * 18)',
+            bottom: 'calc(var(--spacing) * 18)',
             display: isDev ? 'block' : 'none',
-            right: 'calc(var(--SPACING) * 4)'
+            right: 'calc(var(--spacing) * 4)'
           }}
         />
         {isDev && (

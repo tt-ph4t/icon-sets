@@ -95,7 +95,7 @@ export default component(() => {
               {...context.CollapsibleProps}>
               <div
                 style={{
-                  height: 'var(--SIDEBAR-CONTENT-HEIGHT)'
+                  height: 'var(--sidebar-content-height)'
                 }}>
                 <IconGrid iconIds={iconIds} />
               </div>

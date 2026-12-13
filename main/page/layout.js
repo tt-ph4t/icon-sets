@@ -24,7 +24,7 @@ const useStore = withImmerAtom({
 
 const style = {
   ...omit(THEME.CARD_STYLE, ['padding']),
-  height: `calc(var(--HEIGHT) - ${THEME.CARD_STYLE.borderWidth} * 2)`
+  height: `calc(var(--height) - ${THEME.CARD_STYLE.borderWidth} * 2)`
 }
 
 export default {

@@ -107,7 +107,7 @@ export const IconGrid = Object.assign(
           <VscodeFormContainer
             style={{
               position: 'absolute',
-              right: 'calc(var(--SPACING) * 2)',
+              right: 'calc(var(--spacing) * 2)',
               top: 0,
               zIndex: 1
             }}>
@@ -117,7 +117,7 @@ export const IconGrid = Object.assign(
                   alignItems: 'flex-end',
                   display: 'flex',
                   flexDirection: 'column',
-                  gap: 'calc(var(--SPACING) * 2)'
+                  gap: 'calc(var(--spacing) * 2)'
                 }}>
                 <batcher.Subscribe
                   selector={batcherState => pick(batcherState, ['isPending'])}>

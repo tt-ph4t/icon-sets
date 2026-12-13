@@ -64,7 +64,7 @@ export default component(({menu}) => (
         alignItems: 'flex-end',
         display: 'flex',
         flexDirection: 'column',
-        gap: 'var(--SPACING)'
+        gap: 'var(--spacing)'
       }}>
       <HeldKeys />
       <FetchingQueries />

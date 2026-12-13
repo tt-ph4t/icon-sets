@@ -17,7 +17,7 @@ export default component(props => (
       <Slot
         style={{
           ...defaultStyle,
-          height: 'var(--SIDEBAR-CONTENT-HEIGHT)'
+          height: 'var(--sidebar-content-height)'
         }}>
         <VscodeFormHelper {...props} />
       </Slot>

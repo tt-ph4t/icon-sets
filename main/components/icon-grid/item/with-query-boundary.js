@@ -1,5 +1,5 @@
-import {Button as ButtonPrimitive} from '@base-ui/react'
 import {useQueryClient} from '@tanstack/react-query'
+import {Button as ButtonPrimitive} from '@ui-sdk/react/button'
 import {getErrorMessage} from 'react-error-boundary'
 
 import {component} from '../../../hocs'
@@ -17,11 +17,9 @@ const Fallback = component(({children, ...props}) => (
     style={{
       userSelect: 'none'
     }}>
-    <ButtonPrimitive
-      nativeButton={false}
-      render={<span>{children.slice(0, 3)}</span>}
-      {...props}
-    />
+    <ButtonPrimitive render={<span />} {...props}>
+      {children.slice(0, 3)}
+    </ButtonPrimitive>
   </Slot>
 ))
 

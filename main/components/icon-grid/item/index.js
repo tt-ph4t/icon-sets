@@ -74,8 +74,8 @@ export default withQueryBoundary(
         <>
           <AccessibleIconPrimitive.Root label={iconId}>
             {React.cloneElement(iconQuery.data.more.to.reactElement, {
-              height: 'calc(var(--SPACING) * 12)',
-              width: 'calc(var(--SPACING) * 12)',
+              height: 'calc(var(--spacing) * 12)',
+              width: 'calc(var(--spacing) * 12)',
               ...props
             })}
           </AccessibleIconPrimitive.Root>

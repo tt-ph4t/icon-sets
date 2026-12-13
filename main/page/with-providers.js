@@ -1,9 +1,7 @@
-import {DirectionProvider} from '@base-ui/react'
 import {HotkeysProvider} from '@tanstack/react-hotkeys'
 import {PacerProvider} from '@tanstack/react-pacer'
 import {QueryClientProvider} from '@tanstack/react-query'
 import {mapValues} from 'es-toolkit'
-import {Direction} from 'radix-ui'
 
 import {component} from '../hocs'
 import {DELAY_MS, EMPTY, QUERY_CLIENT} from '../misc/constants'
@@ -31,15 +29,11 @@ const PacerProviderProps = {
 
 export default Component =>
   component(props => (
-    <Direction.Provider>
-      <DirectionProvider>
-        <PacerProvider {...PacerProviderProps}>
-          <QueryClientProvider client={QUERY_CLIENT.GLOBAL}>
-            <HotkeysProvider>
-              <Component {...props} />
-            </HotkeysProvider>
-          </QueryClientProvider>
-        </PacerProvider>
-      </DirectionProvider>
-    </Direction.Provider>
+    <PacerProvider {...PacerProviderProps}>
+      <QueryClientProvider client={QUERY_CLIENT.GLOBAL}>
+        <HotkeysProvider>
+          <Component {...props} />
+        </HotkeysProvider>
+      </QueryClientProvider>
+    </PacerProvider>
   ))
