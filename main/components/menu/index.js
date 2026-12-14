@@ -57,15 +57,12 @@ export const Menu = component(
           delay,
           openOnHover
         }}>
-        <ContextSlot
-          as={MenuPrimitive.Root}
-          selector={ContextSlot.selectors.RootProps}
-          {...props}>
+        <ContextSlot as={MenuPrimitive.Root} selector='RootProps' {...props}>
           <ContextSlot
             as={MenuPrimitive.Trigger}
             nativeButton={false}
             render={render}
-            selector={ContextSlot.selectors.TriggerProps}>
+            selector='TriggerProps'>
             {children}
           </ContextSlot>
           {hasValues(menu) && (

@@ -101,13 +101,13 @@ const Item = Object.assign(
           <ContextSlot
             as={MenuPrimitive.SubmenuRoot}
             open={state}
-            selector={ContextSlot.selectors.RootProps}
+            selector='RootProps'
             {...props}>
             <ContextSlot
               as={MenuPrimitive.SubmenuTrigger}
               render={render}
               selected={state}
-              selector={ContextSlot.selectors.TriggerProps}
+              selector='TriggerProps'
             />
             <MenuPrimitive.Portal>
               <MenuPrimitive.Positioner>{children}</MenuPrimitive.Positioner>
@@ -142,14 +142,16 @@ const popup = menu => (
               omit(a, ['menu']) // ?
             )}>
             {hasValues(menu) ? (
-              <Item.Submenu render={item}>{popup(menu)}</Item.Submenu>
+              <ContextSlot as={Item.Submenu} render={item} selector='ItemProps'>
+                {popup(menu)}
+              </ContextSlot>
             ) : separator ? (
               Item.Separator
             ) : (
               <ContextSlot
                 as={MenuPrimitive.Item}
                 render={item}
-                selector={ContextSlot.selectors.ItemProps}
+                selector='ItemProps'
               />
             )}
           </React.Fragment>
