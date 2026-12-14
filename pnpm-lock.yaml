@@ -69,9 +69,6 @@ importers:
       '@tanstack/react-query-devtools':
         specifier: 5.107.1
         version: 5.107.1(@tanstack/react-query@5.107.1(@types/react@19.3.0)(react@19.3.1))(@types/react@19.3.0)(csstype@3.2.3)(react@19.3.1)
-      '@ui-sdk/react':
-        specifier: 0.1.0-beta.25
-        version: 0.1.0-beta.25(@types/react@19.3.0)(@ui-sdk/core@0.1.0-beta.25)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@uiw/react-color':
         specifier: 2.10.4
         version: 2.10.4(@babel/runtime@8.1.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -2956,20 +2953,6 @@ packages:
   '@typescript-eslint/visitor-keys@8.72.2':
     resolution: {integrity: sha512-NAGrjn0Pitjqzq/GkgMC4kBYm233PQ8GffyQ9+kTA3AlNQYEzOf25EIM02BAHZv5FRJSpHpJk+OGUxVkOB93GQ==}
     engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
-
-  '@ui-sdk/core@0.1.0-beta.25':
-    resolution: {integrity: sha512-hKF2mFYdD+nzW8j6M38wXeLPWz/EP1D3DsoXN0XEjnRxTXNgTJvoAiL+MOl7xoqMPqMGQAeKx2shNeRB0xh7yg==}
-
-  '@ui-sdk/react@0.1.0-beta.25':
-    resolution: {integrity: sha512-v6gJ/VvMJRU0ZjKA6NJ5tqICrembZ4WC8VMY+Yzc+SbnWAZvM3WqKs8v1Q9/UqnWdTaGE4Gfdm8OcgPdfJS+cw==}
-    peerDependencies:
-      '@types/react': '>=19.2.10'
-      '@ui-sdk/core': ^0.1.0-beta.25
-      react: '>=19'
-      react-dom: '>=19'
-    peerDependenciesMeta:
-      '@types/react':
-        optional: true
 
   '@uiw/color-convert@2.10.4':
     resolution: {integrity: sha512-di+OdhBkltN7Wk9aVUKUk562NA9HnbMcFkAfzQBx6tAhrtj2plMMSP3oTtPdcKN2xXRiDIdPZLDB5dB6kUvInw==}
@@ -8049,16 +8032,6 @@ snapshots:
     dependencies:
       '@typescript-eslint/types': 8.72.2
       eslint-visitor-keys: 5.0.1
-
-  '@ui-sdk/core@0.1.0-beta.25': {}
-
-  '@ui-sdk/react@0.1.0-beta.25(@types/react@19.3.0)(@ui-sdk/core@0.1.0-beta.25)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
-    dependencies:
-      '@ui-sdk/core': 0.1.0-beta.25
-      react: 19.3.1
-      react-dom: 19.3.1(react@19.3.1)
-    optionalDependencies:
-      '@types/react': 19.3.0
 
   '@uiw/color-convert@2.10.4(@babel/runtime@8.1.2)':
     dependencies:
