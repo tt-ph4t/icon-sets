@@ -15,7 +15,7 @@ import {
   THEME
 } from '../../misc/constants'
 import {Clipboard} from '../clipboard'
-import {HoverCard} from '../hover-card'
+import {Popover} from '../popover'
 import {Slot} from '../slot'
 import {ToolbarButton} from '../toolbar-button'
 
@@ -144,7 +144,7 @@ export default component(props => {
   })
 
   return (
-    <HoverCard.Primitive
+    <Popover.Primitive
       content={
         <Context setColor={setColor}>
           <VscodeToolbarContainer>
