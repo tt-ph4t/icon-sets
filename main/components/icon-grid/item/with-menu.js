@@ -40,10 +40,9 @@ import {
 } from '../../../misc/constants'
 import {openInNewTab} from '../../../misc/open-in-new-tab'
 import {parseIconName} from '../../../misc/parse-icon-name'
-import {prettyBytes} from '../../../misc/pretty-bytes'
 import {takumi} from '../../../misc/takumi'
 import {timeAgo} from '../../../misc/time-ago'
-import {Input} from '../../input'
+import {File} from '../../file'
 import {Menu} from '../../menu'
 import {Popover} from '../../popover'
 import {useProgress} from '../../progress'
@@ -157,18 +156,25 @@ export default Component =>
                 menu: [
                   ...pipe(
                     iconQuery.data.more.paths,
-                    Object.keys,
-                    map(a => {
+                    Object.entries,
+                    map(([a, b]) => {
                       const icon = iconQuery.data.more.as(a)
 
                       return {
-                        description: prettyBytes(icon.blob),
                         label: a.toUpperCase(),
                         wrapper: children =>
                           hasValues(icon) && ( // ?
                             <Popover.Primitive
                               content={
-                                <Input.Textarea rows={10} value={icon.data} />
+                                <File
+                                  file={{
+                                    contents: icon.data,
+                                    name: b.labeled
+                                  }}
+                                  style={{
+                                    maxWidth: 350
+                                  }}
+                                />
                               }
                               render={children}
                               side='right'

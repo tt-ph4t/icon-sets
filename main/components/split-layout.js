@@ -5,7 +5,8 @@ import {
   VscodeSplitLayout
 } from '@vscode-elements/react-elements'
 import {useSetState} from 'ahooks'
-import {asyncNoop, delay, omit} from 'es-toolkit'
+import {asyncNoop, delay} from 'es-toolkit'
+import {omit, pipe} from 'es-toolkit/fp'
 import {
   cancelIdleCallback,
   requestIdleCallback
@@ -27,13 +28,13 @@ const Context = buildContext({
   positionInPercentage: undefined
 })
 
-const defaultStyle = {
-  ...omit(THEME.CARD_STYLE, ['padding']),
+const defaultStyle = pipe(THEME.CARD_STYLE, omit(['padding']), a => ({
+  ...a,
   '--size': '100%',
 
   height: 'var(--size)',
   width: 'var(--size)'
-}
+}))
 
 const useIdleEffect = (fn = asyncNoop, {before = asyncNoop, deps, options}) => {
   const ref = useRef()
