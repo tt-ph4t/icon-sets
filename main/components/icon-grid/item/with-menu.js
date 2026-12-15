@@ -43,7 +43,9 @@ import {parseIconName} from '../../../misc/parse-icon-name'
 import {prettyBytes} from '../../../misc/pretty-bytes'
 import {takumi} from '../../../misc/takumi'
 import {timeAgo} from '../../../misc/time-ago'
+import {Input} from '../../input'
 import {Menu} from '../../menu'
+import {Popover} from '../../popover'
 import {useProgress} from '../../progress'
 import {Slot} from '../../slot'
 import useSearchTerm from '../use-search-term'
@@ -153,70 +155,68 @@ export default Component =>
               {
                 label: 'To',
                 menu: [
-                  ...Object.entries(iconQuery.data.more.paths).map(([a, b]) => {
-                    const icon = iconQuery.data.more.as(a)
+                  ...pipe(
+                    iconQuery.data.more.paths,
+                    Object.keys,
+                    map(a => {
+                      const icon = iconQuery.data.more.as(a)
 
-                    return {
-                      description: prettyBytes(icon.blob),
-                      label: a.toUpperCase(),
-                      menu: hasValues(icon) && [
-                        {
-                          label: 'View',
-                          onClick: () => {
-                            openInNewTab.objectURL(icon.blob)
-                          }
-                        },
-                        {
-                          label: 'Copy',
-                          onClick: async () => {
-                            await copy(icon.data)
-                          }
-                        },
-                        {
-                          label: 'Download',
-                          onClick: async () => {
-                            await fileSaver(icon.blob, b.labeled)
-                          }
-                        }
-                      ]
-                    }
-                  }),
+                      return {
+                        description: prettyBytes(icon.blob),
+                        label: a.toUpperCase(),
+                        wrapper: children =>
+                          hasValues(icon) && ( // ?
+                            <Popover.Primitive
+                              content={
+                                <Input.Textarea rows={10} value={icon.data} />
+                              }
+                              render={children}
+                              side='right'
+                            />
+                          )
+                      }
+                    })
+                  ),
                   takumi.label,
-                  ...Object.entries(takumi.formats).map(([a, b]) => ({
-                    label: a.toUpperCase(),
-                    menu:
-                      b &&
-                      compact([
-                        {
-                          label: 'View',
-                          onClick: openInNewTab.objectURL
-                        },
-                        ClipboardItem.supports(b) && {
-                          label: 'Copy',
-                          onClick: async value => {
-                            await copy(value, {
-                              format: b
+                  ...pipe(
+                    takumi.formats,
+                    Object.entries,
+                    map(([a, b]) => ({
+                      label: a.toUpperCase(),
+                      menu:
+                        b &&
+                        compact([
+                          {
+                            label: 'View',
+                            onClick: openInNewTab.objectURL
+                          },
+                          ClipboardItem.supports(b) && {
+                            label: 'Copy',
+                            onClick: async value => {
+                              await copy(value, {
+                                format: b
+                              })
+                            }
+                          },
+                          {
+                            label: 'Download',
+                            onClick: async data => {
+                              await fileSaver(
+                                data,
+                                getIconFilePaths(iconQuery.data, a).labeled
+                              )
+                            }
+                          }
+                        ]).map(({onClick, ...rest}) => ({
+                          onClick: () => {
+                            progress.with(async () => {
+                              await onClick(await getTakumiBlob(a))
                             })
-                          }
-                        },
-                        {
-                          label: 'Download',
-                          onClick: async data => {
-                            await fileSaver(
-                              data,
-                              getIconFilePaths(iconQuery.data, a).labeled
-                            )
-                          }
-                        }
-                      ]).map(({onClick, ...rest}) => ({
-                        onClick: () => {
-                          progress.with(async () => {
-                            await onClick(await getTakumiBlob(a))
-                          })
-                        },
-                        ...rest
-                      }))
-                  })),
+                          },
+                          ...rest
+                        }))
+                    }))
+                  ),
                   'Iconify API', // https://iconify.design/docs/api/
                   ...[
                     {
@@ -320,8 +320,10 @@ export default Component =>
                     }
                   })),
                   'Flip',
-                  ...Object.entries(flipDirections).map(
-                    ([flipDirection, label]) => {
+                  ...pipe(
+                    flipDirections,
+                    Object.entries,
+                    map(([flipDirection, label]) => {
                       const checked = iconCustomisations[flipDirection]
 
                       return {
@@ -333,7 +335,7 @@ export default Component =>
                           }))
                         }
                       }
-                    }
+                    })
                   ),
                   'More',
                   {
@@ -500,18 +502,22 @@ export default Component =>
           {
             description: size(iconQuery.data.more.idCases),
             label: 'ID cases',
-            menu: Object.entries(iconQuery.data.more.idCases).map(([a, b]) => ({
-              label: sentenceCase(a),
-              menu: [
-                b,
-                {
-                  label: 'Copy',
-                  onClick: () => {
-                    copy(b)
+            menu: pipe(
+              iconQuery.data.more.idCases,
+              Object.entries,
+              map(([a, b]) => ({
+                label: sentenceCase(a),
+                menu: [
+                  b,
+                  {
+                    label: 'Copy',
+                    onClick: () => {
+                      copy(b)
+                    }
                   }
-                }
-              ]
-            }))
+                ]
+              }))
+            )
           },
           {
             description: iconSetQuery.data.version,

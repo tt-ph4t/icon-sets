@@ -7,9 +7,6 @@ import {isWordChar} from '../../misc'
 import {withImmerAtom} from '../../misc/with-immer-atom'
 
 const context = {
-  batcherOptions: {
-    wait: 200
-  },
   default: '',
   isDefault: value => value === context.default,
   parse: value =>
@@ -33,7 +30,7 @@ export default () => {
       store.set(({draft}) => {
         draft.current = context.parse(last(items))
       })
-    }, context.batcherOptions),
+    }),
     useValue: useCallback(() => store.useSelectValue('current').current)
   }
 }

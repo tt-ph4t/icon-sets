@@ -1,5 +1,5 @@
 import {useHotkeys} from '@tanstack/react-hotkeys'
-import {VscodeIcon, VscodeTextfield} from '@vscode-elements/react-elements'
+import {VscodeIcon} from '@vscode-elements/react-elements'
 import React from 'react'
 
 import {component} from '../../hocs'
@@ -50,8 +50,7 @@ const Search = component(({children, ...props}) => {
         searchTerm.set(event.target.value)
       }}
       ref={ref}>
-      <Input
-        as={VscodeTextfield}
+      <Input.Textfield
         invalid={
           !searchTerm.isDefault(searchTermState) && !isWordChar(searchTermState)
         }
@@ -62,7 +61,7 @@ const Search = component(({children, ...props}) => {
         {React.Children.map(children, children => (
           <div slot='content-after'>{children}</div>
         ))}
-      </Input>
+      </Input.Textfield>
     </Slot>
   )
 })

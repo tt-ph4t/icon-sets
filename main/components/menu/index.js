@@ -1,12 +1,15 @@
 import {Menu as MenuPrimitive} from '@base-ui/react'
 import {isFalsy, isPlainObject} from '@sindresorhus/is'
+import {useBatchedCallback} from '@tanstack/react-pacer'
 import {castArray} from 'es-toolkit/compat'
-import {filter, map, pipe} from 'es-toolkit/fp'
+import {filter, last, map, pipe} from 'es-toolkit/fp'
 
 import {component} from '../../hocs'
 import {useMemo} from '../../hooks/use-memo'
+import {useState} from '../../hooks/use-state'
 import {hasValues} from '../../misc'
 import {EMPTY} from '../../misc/constants'
+import {Slot} from '../slot'
 import {Context, ContextSlot, isGroupLabel} from './misc'
 import popup from './popup'
 
@@ -37,12 +40,17 @@ export const Menu = component(
     closeParentOnEsc = true,
     data = EMPTY.ARRAY,
     delay = 0,
-    openOnHover = true,
+    openOnHover = true, // ?
     render,
     side = 'bottom',
     ...props
   }) => {
     const menu = useMemo(() => normalizeData(data), [data])
+    const [state, setState] = useState(false)
+
+    const batchedSetState = useBatchedCallback(items => {
+      pipe(items, last(), setState)
+    })
 
     return (
       <Context
@@ -54,22 +62,43 @@ export const Menu = component(
         }}
         TriggerProps={{
           closeDelay,
-          delay,
-          openOnHover
+          delay
         }}>
-        <ContextSlot as={MenuPrimitive.Root} selector='RootProps' {...props}>
+        <ContextSlot
+          as={MenuPrimitive.Root}
+          onOpenChange={setState}
+          open={state}
+          selector='RootProps'
+          {...props}>
           <ContextSlot
             as={MenuPrimitive.Trigger}
             nativeButton={false}
+            onClick={() => {
+              setState(state => !state) // ?
+            }}
+            onPointerEnter={() => {
+              setState(true)
+            }}
+            onPointerLeave={() => {
+              batchedSetState(false)
+            }}
             render={render}
             selector='TriggerProps'>
             {children}
           </ContextSlot>
           {hasValues(menu) && (
             <MenuPrimitive.Portal>
-              <MenuPrimitive.Positioner align={align} side={side}>
-                {popup(menu)}
-              </MenuPrimitive.Positioner>
+              <Slot
+                onPointerEnter={() => {
+                  batchedSetState(true)
+                }}
+                onPointerLeave={() => {
+                  batchedSetState(false)
+                }}>
+                <MenuPrimitive.Positioner align={align} side={side}>
+                  {popup(menu)}
+                </MenuPrimitive.Positioner>
+              </Slot>
             </MenuPrimitive.Portal>
           )}
         </ContextSlot>

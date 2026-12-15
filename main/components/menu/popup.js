@@ -6,7 +6,7 @@ import {
   VscodeIcon
 } from '@vscode-elements/react-elements'
 import {useControllableValue} from 'ahooks'
-import {omit} from 'es-toolkit'
+import {omit, pipe} from 'es-toolkit/fp'
 import React from 'react'
 
 import {component} from '../../hocs'
@@ -133,14 +133,11 @@ const popup = menu => (
             />
           )
 
-        const {menu, separator, ...ItemProps} = a
+        const {menu, separator, wrapper, ...ItemProps} = a
         const item = <Item {...ItemProps} />
 
         return (
-          <React.Fragment
-            key={getId(
-              omit(a, ['menu']) // ?
-            )}>
+          <React.Fragment key={pipe(a, omit(['menu']), getId)}>
             {hasValues(menu) ? (
               <ContextSlot as={Item.Submenu} render={item} selector='ItemProps'>
                 {popup(menu)}
@@ -148,11 +145,16 @@ const popup = menu => (
             ) : separator ? (
               Item.Separator
             ) : (
-              <ContextSlot
-                as={MenuPrimitive.Item}
-                render={item}
-                selector='ItemProps'
-              />
+              Slot.render({
+                bespoke: (
+                  <ContextSlot
+                    as={MenuPrimitive.Item}
+                    render={item}
+                    selector='ItemProps'
+                  />
+                ),
+                wrapper
+              })
             )}
           </React.Fragment>
         )
