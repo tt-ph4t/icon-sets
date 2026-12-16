@@ -14,7 +14,7 @@ import {
   uniq
 } from 'es-toolkit'
 import {castArray, size} from 'es-toolkit/compat'
-import {filter, map, pipe} from 'es-toolkit/fp'
+import {filter, join, map, pipe} from 'es-toolkit/fp'
 import mime from 'mime'
 import React from 'react'
 
@@ -169,10 +169,7 @@ export default Component =>
                                 <File
                                   file={{
                                     contents: icon.data,
-                                    name: b.labeled
-                                  }}
-                                  style={{
-                                    maxWidth: 350
+                                    name: b.default
                                   }}
                                 />
                               }
@@ -223,93 +220,106 @@ export default Component =>
                         }))
                     }))
                   ),
-                  'Iconify API', // https://iconify.design/docs/api/
-                  ...[
-                    {
-                      label: 'SVG',
-                      onClick: () => {
-                        const url = new URL(
-                          `${ICONIFY_API_URLS[0]}/${iconSetQuery.data.prefix}/${iconQuery.data.name}.svg`
-                        )
+                  {
+                    separator: true
+                  },
+                  {
+                    label: 'Iconify API',
+                    wrapper: children => (
+                      <Popover.Primitive
+                        content={
+                          <File
+                            file={{
+                              contents: pipe(
+                                {
+                                  CSS: () => {
+                                    const url = new URL(
+                                      `${ICONIFY_API_URLS[0]}/${iconSetQuery.data.prefix}.css?icons=${iconQuery.data.name}`
+                                    )
 
-                        url.searchParams.set(
-                          'color',
-                          globalIconCustomisations.color
-                        )
+                                    url.searchParams.set(
+                                      'color',
+                                      globalIconCustomisations.color
+                                    )
 
-                        mapValues(iconSize, (a, b) => {
-                          url.searchParams.set(b, a)
-                        })
+                                    return url
+                                  },
+                                  JSON: () => {
+                                    const url = new URL(
+                                      `${ICONIFY_API_URLS[0]}/${iconSetQuery.data.prefix}.json?icons=${iconQuery.data.name}`
+                                    )
 
-                        url.searchParams.set(
-                          'flip',
-                          String(
-                            compact(
-                              Object.entries(
-                                pick(
-                                  iconCustomisations,
-                                  Object.keys(flipDirections)
-                                )
-                              ).map(([a, b]) => b && flipDirections[a])
-                            )
-                          ).toLowerCase()
-                        )
+                                    url.searchParams.set('pretty', true)
 
-                        url.searchParams.set(
-                          'rotate',
-                          iconCustomisations.rotate
-                        )
+                                    return url
+                                  },
+                                  SVG: () => {
+                                    const url = new URL(
+                                      `${ICONIFY_API_URLS[0]}/${iconSetQuery.data.prefix}/${iconQuery.data.name}.svg`
+                                    )
 
-                        url.searchParams.set('box', true)
+                                    url.searchParams.set(
+                                      'color',
+                                      globalIconCustomisations.color
+                                    )
 
-                        return url
-                      }
-                    },
-                    {
-                      label: 'CSS',
-                      onClick: () => {
-                        const url = new URL(
-                          `${ICONIFY_API_URLS[0]}/${iconSetQuery.data.prefix}.css?icons=${iconQuery.data.name}`
-                        )
+                                    mapValues(iconSize, (a, b) => {
+                                      url.searchParams.set(b, a)
+                                    })
 
-                        url.searchParams.set(
-                          'color',
-                          globalIconCustomisations.color
-                        )
+                                    url.searchParams.set(
+                                      'flip',
+                                      String(
+                                        compact(
+                                          Object.entries(
+                                            pick(
+                                              iconCustomisations,
+                                              Object.keys(flipDirections)
+                                            )
+                                          ).map(
+                                            ([a, b]) => b && flipDirections[a]
+                                          )
+                                        )
+                                      ).toLowerCase()
+                                    )
 
-                        return url
-                      }
-                    },
-                    {
-                      label: 'JSON',
-                      onClick: () => {
-                        const url = new URL(
-                          `${ICONIFY_API_URLS[0]}/${iconSetQuery.data.prefix}.json?icons=${iconQuery.data.name}`
-                        )
+                                    url.searchParams.set(
+                                      'rotate',
+                                      iconCustomisations.rotate
+                                    )
 
-                        url.searchParams.set('pretty', true)
+                                    url.searchParams.set('box', true)
 
-                        return url
-                      }
-                    }
-                  ].map(({label, onClick, ...rest}) => ({
-                    label,
-                    menu: ICONIFY_API_URLS.map(a => {
-                      const {hostname} = new URL(a)
+                                    return url
+                                  }
+                                },
+                                Object.entries,
+                                map(
+                                  ([a, b]) =>
+                                    `# ${a}\n${pipe(
+                                      ICONIFY_API_URLS,
+                                      map(a => {
+                                        const url = b()
 
-                      return {
-                        label: hostname,
-                        onClick: async (...args) => {
-                          const url = await onClick(...args)
+                                        url.hostname = new URL(a).hostname
 
-                          url.hostname = hostname
-
-                          prompt(label, url)
+                                        return url
+                                      }),
+                                      join('\n')
+                                    )}`
+                                ),
+                                join('\n\n'),
+                                a => `# https://iconify.design/docs/api\n\n${a}`
+                              ),
+                              name: '.sh'
+                            }}
+                          />
                         }
-                      }
-                    }),
-                    ...rest
-                  }))
+                        render={children}
+                        side='right'
+                      />
+                    )
+                  }
                 ]
               },
               {

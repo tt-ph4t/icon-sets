@@ -6,7 +6,10 @@ import {THEME} from '../misc/constants'
 import {Slot} from './slot'
 import {useTheme} from './theme'
 
-const style = pipe(THEME.CARD_STYLE, omit(['backgroundColor']))
+const style = pipe(THEME.CARD_STYLE, omit(['backgroundColor']), a => ({
+  ...a,
+  maxWidth: 350
+}))
 
 export const File = component(props => {
   const theme = useTheme()
