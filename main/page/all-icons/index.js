@@ -1,5 +1,5 @@
 import {useQuery} from '@tanstack/react-query'
-import {pick} from 'es-toolkit'
+import {flatMapDeep, pick, pipe} from 'es-toolkit/fp'
 
 import {IconGrid} from '../../components/icon-grid'
 import {component} from '../../hocs'
@@ -18,8 +18,13 @@ const AllIcons = component(props => {
   const query = useQuery({
     ...DEFAULT_QUERY_OPTIONS,
     select: iconSets =>
-      Object.values(pick(iconSets, selectedIconSetPrefixes)).flatMap(iconSet =>
-        iconSet.icons.map(icon => getId(iconSet.prefix, icon))
+      pipe(
+        iconSets,
+        pick(selectedIconSetPrefixes),
+        Object.values,
+        flatMapDeep(iconSet =>
+          iconSet.icons.map(icon => getId(iconSet.prefix, icon))
+        )
       )
   })
 

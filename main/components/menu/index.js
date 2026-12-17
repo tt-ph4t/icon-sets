@@ -15,7 +15,8 @@ import popup from './popup'
 
 const normalizeData = data =>
   pipe(
-    castArray(data),
+    data,
+    castArray,
     filter(value => isPlainObject(value) || isGroupLabel(value)),
     map(value => {
       if (isGroupLabel(value)) return value

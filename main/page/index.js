@@ -59,8 +59,8 @@ export default withProviders(
                 }}>
                 <div
                   style={{
+                    insetInline: 0,
                     position: 'absolute',
-                    width: '100%',
                     zIndex: 1
                   }}>
                   <Loading />

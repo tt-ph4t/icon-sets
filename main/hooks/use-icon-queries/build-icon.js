@@ -8,6 +8,8 @@ import {
   wrapSVGContent
 } from '@iconify/utils'
 import {mapValues} from 'es-toolkit'
+import {castArray} from 'es-toolkit/compat'
+import {pipe} from 'es-toolkit/fp'
 import parse from 'html-react-parser'
 import mime from 'mime'
 
@@ -71,9 +73,7 @@ export default cache(
         return hasValues(data)
           ? {
               get blob() {
-                return new Blob([data], {
-                  type: this.type
-                })
+                return pipe(data, castArray, a => new Blob(a))
               },
               data,
               type: mime.getType(fileType)

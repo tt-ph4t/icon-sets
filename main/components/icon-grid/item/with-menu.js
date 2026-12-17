@@ -4,18 +4,9 @@ import {isSafeInteger} from '@sindresorhus/is'
 import {useQuery} from '@tanstack/react-query'
 import {isEqual} from '@ver0/deep-equal'
 import {capitalCase, sentenceCase} from 'change-case'
-import {
-  compact,
-  findKey,
-  identity,
-  mapValues,
-  pick,
-  range,
-  uniq
-} from 'es-toolkit'
+import {findKey, identity, mapValues, range} from 'es-toolkit'
 import {castArray, size} from 'es-toolkit/compat'
-import {filter, join, map, pipe} from 'es-toolkit/fp'
-import mime from 'mime'
+import {compact, filter, join, map, pick, pipe, union} from 'es-toolkit/fp'
 import React from 'react'
 
 import {component} from '../../../hocs'
@@ -62,7 +53,8 @@ const rotate = {
 
 const aaaaaaaaaaaaaaaaaaaaaaaaa = value =>
   pipe(
-    castArray(value),
+    value,
+    castArray,
     map(Math.round),
     filter(isSafeInteger),
     map(Math.abs),
@@ -102,45 +94,42 @@ export default Component =>
       (...[, a]) => iconCustomisations[a] ?? iconQuery.data.data[a]
     )
 
-    const isDefaultIconSizeCustomisations = isEqual(
-      pick(iconCustomisations, Object.keys(defaultIconSizeCustomisations)),
-      defaultIconSizeCustomisations
+    const isDefaultIconSizeCustomisations = pipe(
+      iconCustomisations,
+      pipe(defaultIconSizeCustomisations, Object.keys, pick),
+      a => isEqual(a, defaultIconSizeCustomisations)
     )
 
     const getTakumiBlob = useCallback(
       async format =>
-        new Blob(
-          [
-            await takumi(
-              (format === 'jpeg' && !iconQuery.data.palette
-                ? React.cloneElement
-                : identity)(
-                iconQuery.data.more.to.reactElement,
-                mergeProps(iconQuery.data.more.to.reactElement.props, {
-                  style: {
-                    backgroundColor: 'white'
-                  }
-                })
-              ),
-              {
-                ...takumiOptions,
-                ...iconSize,
-                format
-              }
-            )
-          ],
-          {
-            type: mime.getType(format)
-          }
-        )
+        new Blob([
+          await takumi(
+            (format === 'jpeg' && !iconQuery.data.palette
+              ? React.cloneElement
+              : identity)(
+              iconQuery.data.more.to.reactElement,
+              mergeProps(iconQuery.data.more.to.reactElement.props, {
+                style: {
+                  backgroundColor: 'white'
+                }
+              })
+            ),
+            {
+              ...takumiOptions,
+              ...iconSize,
+              format
+            }
+          )
+        ])
     )
 
     const iconAliases = useMemo(
       () =>
-        uniq([
+        pipe(
           iconQuery.data.name,
-          ...(iconSetQuery.data.aliases[iconQuery.data.name] ?? EMPTY.ARRAY)
-        ]),
+          castArray,
+          union(iconSetQuery.data.aliases[iconQuery.data.name] ?? EMPTY.ARRAY)
+        ),
       [iconQuery.data.name, iconSetQuery.data.aliases]
     )
 
@@ -166,12 +155,7 @@ export default Component =>
                           hasValues(icon) && ( // ?
                             <Popover.Primitive
                               content={
-                                <File
-                                  file={{
-                                    contents: icon.data,
-                                    name: b.default
-                                  }}
-                                />
+                                <File contents={icon.data} name={b.labeled} />
                               }
                               render={children}
                               side='right'
@@ -188,36 +172,40 @@ export default Component =>
                       label: a.toUpperCase(),
                       menu:
                         b &&
-                        compact([
-                          {
-                            label: 'View',
-                            onClick: openInNewTab.objectURL
-                          },
-                          ClipboardItem.supports(b) && {
-                            label: 'Copy',
-                            onClick: async value => {
-                              await copy(value, {
-                                format: b
+                        pipe(
+                          [
+                            {
+                              label: 'View',
+                              onClick: openInNewTab.objectURL
+                            },
+                            ClipboardItem.supports(b) && {
+                              label: 'Copy',
+                              onClick: async value => {
+                                await copy(value, {
+                                  format: b
+                                })
+                              }
+                            },
+                            {
+                              label: 'Download',
+                              onClick: async data => {
+                                await fileSaver(
+                                  data,
+                                  getIconFilePaths(iconQuery.data, a).labeled
+                                )
+                              }
+                            }
+                          ],
+                          compact(), // ?
+                          map(({onClick, ...rest}) => ({
+                            onClick: () => {
+                              progress.with(async () => {
+                                await onClick(await getTakumiBlob(a))
                               })
-                            }
-                          },
-                          {
-                            label: 'Download',
-                            onClick: async data => {
-                              await fileSaver(
-                                data,
-                                getIconFilePaths(iconQuery.data, a).labeled
-                              )
-                            }
-                          }
-                        ]).map(({onClick, ...rest}) => ({
-                          onClick: () => {
-                            progress.with(async () => {
-                              await onClick(await getTakumiBlob(a))
-                            })
-                          },
-                          ...rest
-                        }))
+                            },
+                            ...rest
+                          }))
+                        )
                     }))
                   ),
                   {
@@ -229,90 +217,85 @@ export default Component =>
                       <Popover.Primitive
                         content={
                           <File
-                            file={{
-                              contents: pipe(
-                                {
-                                  CSS: () => {
-                                    const url = new URL(
-                                      `${ICONIFY_API_URLS[0]}/${iconSetQuery.data.prefix}.css?icons=${iconQuery.data.name}`
-                                    )
+                            contents={pipe(
+                              {
+                                CSS: () => {
+                                  const url = new URL(
+                                    `${ICONIFY_API_URLS[0]}/${iconSetQuery.data.prefix}.css?icons=${iconQuery.data.name}`
+                                  )
 
-                                    url.searchParams.set(
-                                      'color',
-                                      globalIconCustomisations.color
-                                    )
+                                  url.searchParams.set(
+                                    'color',
+                                    globalIconCustomisations.color
+                                  )
 
-                                    return url
-                                  },
-                                  JSON: () => {
-                                    const url = new URL(
-                                      `${ICONIFY_API_URLS[0]}/${iconSetQuery.data.prefix}.json?icons=${iconQuery.data.name}`
-                                    )
-
-                                    url.searchParams.set('pretty', true)
-
-                                    return url
-                                  },
-                                  SVG: () => {
-                                    const url = new URL(
-                                      `${ICONIFY_API_URLS[0]}/${iconSetQuery.data.prefix}/${iconQuery.data.name}.svg`
-                                    )
-
-                                    url.searchParams.set(
-                                      'color',
-                                      globalIconCustomisations.color
-                                    )
-
-                                    mapValues(iconSize, (a, b) => {
-                                      url.searchParams.set(b, a)
-                                    })
-
-                                    url.searchParams.set(
-                                      'flip',
-                                      String(
-                                        compact(
-                                          Object.entries(
-                                            pick(
-                                              iconCustomisations,
-                                              Object.keys(flipDirections)
-                                            )
-                                          ).map(
-                                            ([a, b]) => b && flipDirections[a]
-                                          )
-                                        )
-                                      ).toLowerCase()
-                                    )
-
-                                    url.searchParams.set(
-                                      'rotate',
-                                      iconCustomisations.rotate
-                                    )
-
-                                    url.searchParams.set('box', true)
-
-                                    return url
-                                  }
+                                  return url
                                 },
-                                Object.entries,
-                                map(
-                                  ([a, b]) =>
-                                    `# ${a}\n${pipe(
-                                      ICONIFY_API_URLS,
-                                      map(a => {
-                                        const url = b()
+                                JSON: () => {
+                                  const url = new URL(
+                                    `${ICONIFY_API_URLS[0]}/${iconSetQuery.data.prefix}.json?icons=${iconQuery.data.name}`
+                                  )
 
-                                        url.hostname = new URL(a).hostname
+                                  url.searchParams.set('pretty', true)
 
-                                        return url
-                                      }),
-                                      join('\n')
-                                    )}`
-                                ),
-                                join('\n\n'),
-                                a => `# https://iconify.design/docs/api\n\n${a}`
+                                  return url
+                                },
+                                SVG: () => {
+                                  const url = new URL(
+                                    `${ICONIFY_API_URLS[0]}/${iconSetQuery.data.prefix}/${iconQuery.data.name}.svg`
+                                  )
+
+                                  url.searchParams.set(
+                                    'color',
+                                    globalIconCustomisations.color
+                                  )
+
+                                  mapValues(iconSize, (a, b) => {
+                                    url.searchParams.set(b, a)
+                                  })
+
+                                  url.searchParams.set(
+                                    'flip',
+                                    pipe(
+                                      iconCustomisations,
+                                      pipe(flipDirections, Object.keys, pick),
+                                      Object.entries,
+                                      map(([a, b]) => b && flipDirections[a]),
+                                      compact(),
+                                      String,
+                                      a => a.toLowerCase()
+                                    )
+                                  )
+
+                                  url.searchParams.set(
+                                    'rotate',
+                                    iconCustomisations.rotate
+                                  )
+
+                                  url.searchParams.set('box', true)
+
+                                  return url
+                                }
+                              },
+                              Object.entries,
+                              map(
+                                ([a, b]) =>
+                                  `# ${a}\n${pipe(
+                                    ICONIFY_API_URLS,
+                                    map(a => {
+                                      const url = b()
+
+                                      url.hostname = new URL(a).hostname
+
+                                      return url
+                                    }),
+                                    join('\n')
+                                  )}`
                               ),
-                              name: '.sh'
-                            }}
+                              join('\n\n'),
+                              a => `# https://iconify.design/docs/api\n\n${a}`
+                            )}
+                            name='.md'
                           />
                         }
                         render={children}
