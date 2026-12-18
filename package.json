@@ -20,6 +20,7 @@
     "@pierre/diffs": "1.7.3",
     "@reactuses/core": "6.6.1",
     "@sindresorhus/is": "8.1.0",
+    "@svgt/core": "0.2.0",
     "@tanstack/devtools-vite": "0.8.6",
     "@tanstack/eslint-plugin-query": "5.107.1",
     "@tanstack/react-devtools": "0.10.14",

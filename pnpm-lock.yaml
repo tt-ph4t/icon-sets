@@ -45,6 +45,9 @@ importers:
       '@sindresorhus/is':
         specifier: 8.1.0
         version: 8.1.0
+      '@svgt/core':
+        specifier: 0.2.0
+        version: 0.2.0
       '@tanstack/devtools-vite':
         specifier: 0.8.6
         version: 0.8.6(@emnapi/core@1.11.3)(@emnapi/runtime@1.11.3)(vite@7.3.2(lightningcss@1.33.0)(terser@5.51.2))
@@ -2584,6 +2587,9 @@ packages:
     resolution: {integrity: sha512-ISSB5QX1qP2ynrheIpYwc4oKR5Ny4siNuUyf1qZniy+Il+p/PtDB0QK1Dnle8noiHpwRD3gpPdubOC3qI/Zamg==}
     peerDependencies:
       solid-js: ^1.6.12
+
+  '@svgt/core@0.2.0':
+    resolution: {integrity: sha512-z5KTvjHoxIjtqAQtIjYBviNMkz4I7QboozkxrGTTRxlYG8NjjCk/QvOFHZBmVyMydYZ/cS7c8Z29vBya0NDzrQ==}
 
   '@swc/core-darwin-arm64@1.16.22':
     resolution: {integrity: sha512-PddkOjOK3MK01AVOvqG309iAJ0hn5vK37ug9g5Zt5e2aWF3IhVLdDLjMePXts1zi8yc4ild2h9FYCkVYb5+Qcw==}
@@ -7832,6 +7838,8 @@ snapshots:
   '@solid-primitives/utils@6.4.1(solid-js@1.9.19)':
     dependencies:
       solid-js: 1.9.19
+
+  '@svgt/core@0.2.0': {}
 
   '@swc/core-darwin-arm64@1.16.22':
     optional: true

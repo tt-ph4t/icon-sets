@@ -7,11 +7,12 @@ import {
   svgToData,
   wrapSVGContent
 } from '@iconify/utils'
+import {transform} from '@svgt/core'
+import {fileName, FRAMEWORKS} from '@svgt/core/frameworks'
 import {mapValues} from 'es-toolkit'
-import {castArray} from 'es-toolkit/compat'
 import {pipe} from 'es-toolkit/fp'
+import {reduce} from 'es-toolkit/fp/iterator'
 import parse from 'html-react-parser'
-import mime from 'mime'
 
 import {getIconFilePaths, hasValues} from '../../misc'
 import {cache} from '../../misc/cache'
@@ -72,11 +73,7 @@ export default cache(
 
         return hasValues(data)
           ? {
-              get blob() {
-                return pipe(data, castArray, a => new Blob(a))
-              },
-              data,
-              type: mime.getType(fileType)
+              data
             }
           : EMPTY.OBJECT
       },
@@ -104,10 +101,12 @@ export default cache(
           width: width ?? iconData.width
         })
 
-        const html = iconToHTML(replaceIDs(svg.body), {
-          ...svg.attributes,
-          style: `color: ${color}`
-        })
+        const html = pipe(svg.body, replaceIDs, a =>
+          iconToHTML(a, {
+            ...svg.attributes,
+            style: `color: ${color}`
+          })
+        )
 
         return {
           css: getIconCSS(iconData, {
@@ -115,6 +114,22 @@ export default cache(
             iconSelector: '[icon]'
           }),
           dataUrl: svgToData(html),
+          frameworks: pipe(
+            FRAMEWORKS,
+            Object.entries,
+            reduce((a, [b, c]) => {
+              a[c.label] = {
+                data: transform(html, b, {
+                  output: {
+                    name: icon.name
+                  }
+                }),
+                fileName: fileName(b, icon.name)
+              }
+
+              return a
+            }, {})
+          ),
           html,
           reactElement: parse(html)
         }

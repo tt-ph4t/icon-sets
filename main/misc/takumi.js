@@ -22,7 +22,6 @@ export const takumi = Object.assign(
 
       return a
     }, {}),
-    label: 'Takumi',
     useStore: withImmerAtom({
       devicePixelRatio: 1,
       dithering: defaultDithering,

@@ -87,7 +87,7 @@ const Theme = component(props => {
           }
         }))
       )}
-      render={<ToolbarButton icon='code' {...props} />}
+      render={<ToolbarButton icon='wand' {...props} />}
     />
   )
 })
@@ -147,7 +147,7 @@ export const File = component(({contents, name, ...props}) => {
             {prettyBytes(blob)}
           </ToolbarButton>
         </VscodeToolbarContainer>
-        {/* <Theme /> */}
+        <Theme disabled />
       </div>
     </div>
   )

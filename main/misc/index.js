@@ -90,9 +90,9 @@ export const getIconFilePaths = cache(
     const fileName = `${icon.name}.${extension}`
 
     return {
-      default: fileName,
-      fullPath: `${icon.setName}/${fileName}`,
-      labeled: `[${icon.setName}] ${fileName}`
+      label: `[${icon.setName}] ${fileName}`,
+      name: fileName,
+      relative: `${icon.setName}/${fileName}`
     }
   },
   {

@@ -9,7 +9,6 @@ import {ToolbarButton} from '../../components/toolbar-button'
 import {component} from '../../hocs'
 import {GITHUB_URL} from '../../misc/constants'
 import {openInNewTab} from '../../misc/open-in-new-tab'
-import {takumi} from '../../misc/takumi'
 import Font from './font'
 
 const useThemeMenu = () => {
@@ -35,9 +34,6 @@ const useThemeMenu = () => {
 
 export default component(({menu, ...props}) => {
   const themeMenu = useThemeMenu()
-
-  const takumiStore = takumi.useStore()
-  const takumiState = takumiStore.useValue()
 
   const fontStore = Font.useStore()
   const fontState = fontStore.useValue()
@@ -66,28 +62,6 @@ export default component(({menu, ...props}) => {
               }
             }
           })
-        },
-        {
-          label: takumi.label,
-          menu: [
-            {
-              checked: takumiState.drawDebugBorder,
-              label: 'drawDebugBorder',
-              onClick: () => {
-                takumiStore.toggle('drawDebugBorder')
-              }
-            },
-            'dithering',
-            ...takumi.ditheringValues.map(dithering => ({
-              checked: dithering === takumiState.dithering,
-              label: dithering,
-              onClick: () => {
-                takumiStore.set(({draft}) => {
-                  draft.dithering = dithering
-                })
-              }
-            }))
-          ]
         },
         'Misc',
         {

@@ -70,7 +70,6 @@ export default Component =>
     const {iconCustomisations} = useCustomizedIcons.useSelect(context.iconId)
     const searchTerm = useSearchTerm()
     const progress = useProgress()
-    const takumiOptions = takumi.useStore().useValue()
 
     const {global: globalIconCustomisations} = useCustomizedIcons
       .useStore()
@@ -115,7 +114,6 @@ export default Component =>
               })
             ),
             {
-              ...takumiOptions,
               ...iconSize,
               format
             }
@@ -152,10 +150,10 @@ export default Component =>
                       return {
                         label: a.toUpperCase(),
                         wrapper: children =>
-                          hasValues(icon) && ( // ?
+                          hasValues(icon) && (
                             <Popover.Primitive
                               content={
-                                <File contents={icon.data} name={b.labeled} />
+                                <File contents={icon.data} name={b.label} />
                               }
                               render={children}
                               side='right'
@@ -164,7 +162,7 @@ export default Component =>
                       }
                     })
                   ),
-                  takumi.label,
+                  'Takumi',
                   ...pipe(
                     takumi.formats,
                     Object.entries,
@@ -191,7 +189,7 @@ export default Component =>
                               onClick: async data => {
                                 await fileSaver(
                                   data,
-                                  getIconFilePaths(iconQuery.data, a).labeled
+                                  getIconFilePaths(iconQuery.data, a).label
                                 )
                               }
                             }
@@ -206,6 +204,21 @@ export default Component =>
                             ...rest
                           }))
                         )
+                    }))
+                  ),
+                  'Components',
+                  ...pipe(
+                    iconQuery.data.more.to.frameworks,
+                    Object.entries,
+                    map(([a, b]) => ({
+                      label: a,
+                      wrapper: children => (
+                        <Popover.Primitive
+                          content={<File contents={b.data} name={b.fileName} />}
+                          render={children}
+                          side='right'
+                        />
+                      )
                     }))
                   ),
                   {
