@@ -7,7 +7,7 @@ import {useIconQuery} from '../../../hooks/use-icon-query'
 import {useMemo} from '../../../hooks/use-memo'
 import {useRemount} from '../../../hooks/use-remount'
 import {QUERY_CLIENT_MENU, THEME} from '../../../misc/constants'
-import {parseIconName} from '../../../misc/parse-icon-name'
+import {stringToIcon} from '../../../misc/string-to-icon'
 import {Menu} from '../../menu'
 import {Slot} from '../../slot'
 import Context from './context'
@@ -26,7 +26,7 @@ const Fallback = component(({children, ...props}) => (
 export default Component =>
   useRemount.with(
     component(({iconId, index, [useRemount.key]: remount}) => {
-      const {icon} = parseIconName(iconId)
+      const {icon} = stringToIcon(iconId)
       const queryClient = useQueryClient()
       const iconQuery = useIconQuery(iconId)
 

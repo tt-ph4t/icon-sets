@@ -25,7 +25,7 @@ import {getErrorMessage} from 'react-error-boundary'
 
 import {EMPTY, ICON_CACHE, ID_SEPARATOR} from '../misc/constants'
 import {cache} from './cache'
-import {parseIconName} from './parse-icon-name'
+import {stringToIcon} from './string-to-icon'
 
 export const isSyncFunction = value =>
   isFunction(value) &&
@@ -73,10 +73,10 @@ export const isOdd =
 export const validateIconId = iconId =>
   isWordChar(iconId) &&
   iconId.includes(ID_SEPARATOR) &&
-  validateIconName(parseIconName(iconId).icon)
+  validateIconName(stringToIcon(iconId).icon)
 
 export const filterValidIconIds = iconIds =>
-  castArray(iconIds).filter(validateIconId)
+  pipe(iconIds, castArray, filter(validateIconId))
 
 export const copy = async (value, options) => ({
   isCopied: await copyToClipboard(value, {

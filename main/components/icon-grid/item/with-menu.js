@@ -31,7 +31,7 @@ import {
   ICONIFY_API_URLS
 } from '../../../misc/constants'
 import {openInNewTab} from '../../../misc/open-in-new-tab'
-import {parseIconName} from '../../../misc/parse-icon-name'
+import {stringToIcon} from '../../../misc/string-to-icon'
 import {takumi} from '../../../misc/takumi'
 import {timeAgo} from '../../../misc/time-ago'
 import {File} from '../../file'
@@ -65,7 +65,7 @@ const aaaaaaaaaaaaaaaaaaaaaaaaa = value =>
 export default Component =>
   component(({menu, ...props}) => {
     const context = Context.useSelectValue('iconId', 'index')
-    const {icon} = parseIconName(context.iconId)
+    const {icon} = stringToIcon(context.iconId)
     const customizedIcons = useCustomizedIcons()
     const favoritedIcons = useFavoritedIcons()
     const {iconCustomisations} = useCustomizedIcons.useSelect(context.iconId)

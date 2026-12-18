@@ -1,11 +1,12 @@
 import {defaultIconProps, mergeIconData} from '@iconify/utils'
 import {useQueries, useQuery} from '@tanstack/react-query'
 import {mapValues, pick} from 'es-toolkit'
+import {map, pipe} from 'es-toolkit/fp'
 
 import {buildIcon} from '../misc/build-icon'
 import {DEFAULT_QUERY_OPTIONS} from '../misc/constants'
 import {getQueryOptions} from '../misc/get-query-options'
-import {parseIconName} from '../misc/parse-icon-name'
+import {stringToIcon} from '../misc/string-to-icon'
 import {useCustomizedIcons} from './use-customized-icons'
 
 const contextQueryOptions = {
@@ -17,6 +18,10 @@ const contextQueryOptions = {
     }))
 }
 
+const selectGlobalIconCustomisations = ({draft}) => ({
+  color: draft.global.color
+})
+
 const defaultQueryOptions = pick(DEFAULT_QUERY_OPTIONS, ['select'])
 
 export const useIconQueries = (...icons) => {
@@ -24,37 +29,38 @@ export const useIconQueries = (...icons) => {
 
   const globalIconCustomisations = useCustomizedIcons
     .useStore()
-    .useSelectValue(({draft}) => ({
-      color: draft.global.color
-    }))
+    .useSelectValue(selectGlobalIconCustomisations)
 
-  return useQueries({
-    queries: icons.map(
-      ({iconCustomisations, iconId, queryOptions = defaultQueryOptions}) => {
-        const {icon} = parseIconName(iconId)
+  return pipe(
+    icons,
+    map(({iconCustomisations, iconId, queryOptions = defaultQueryOptions}) => {
+      const {icon} = stringToIcon(iconId)
 
-        return getQueryOptions.icon(icon.prefix, icon.name, {
-          delay: 250,
-          enabled: contextQuery.isSuccess,
-          gcTime: 6000,
-          ...queryOptions,
-          select: data =>
-            queryOptions.select(
-              buildIcon(
-                {
-                  data: mergeIconData(defaultIconProps, data),
-                  id: iconId,
-                  ...icon,
-                  ...contextQuery.data[icon.prefix]
-                },
-                {
-                  ...iconCustomisations,
-                  ...globalIconCustomisations
-                }
-              )
+      return getQueryOptions.icon(icon.prefix, icon.name, {
+        delay: 250,
+        enabled: contextQuery.isSuccess,
+        gcTime: 6000,
+        ...queryOptions,
+        select: data =>
+          queryOptions.select(
+            buildIcon(
+              {
+                data: mergeIconData(defaultIconProps, data),
+                id: iconId,
+                ...icon,
+                ...contextQuery.data[icon.prefix]
+              },
+              {
+                ...iconCustomisations,
+                ...globalIconCustomisations
+              }
             )
-        })
-      }
-    )
-  })
+          )
+      })
+    }),
+    queries =>
+      useQueries({
+        queries
+      })
+  )
 }
