@@ -13,11 +13,13 @@ import {mapValues} from 'es-toolkit'
 import {pipe} from 'es-toolkit/fp'
 import {reduce} from 'es-toolkit/fp/iterator'
 import parse from 'html-react-parser'
+import {optimize} from 'svgo/browser'
 
-import {getIconFilePaths, hasValues} from '../../misc'
-import {cache} from '../../misc/cache'
-import {EMPTY, ICON_CACHE} from '../../misc/constants'
+import {getIconFilePaths, hasValues} from './'
+import {cache} from './cache'
+import {EMPTY, ICON_CACHE} from './constants'
 
+const key = Symbol()
 const types = ['css', 'json', 'svg', 'txt']
 
 const idCases =
@@ -47,43 +49,24 @@ const defaults = {
   wrapSvgContentStart: ''
 }
 
-export default cache(
-  (
-    icon,
-    {
-      color,
-      height,
-      hFlip,
-      rotate,
-      vFlip,
-      width,
-      wrapSvgContentEnd = defaults.wrapSvgContentEnd,
-      wrapSvgContentStart = defaults.wrapSvgContentStart
-    }
-  ) => ({
-    ...icon,
-    more: {
-      as(fileType) {
-        const data = {
-          css: this.to.css,
-          json: JSON.stringify(icon.data, undefined, 2),
-          svg: this.to.html,
-          txt: this.to.dataUrl
-        }[fileType]
+export const buildIcon = Object.assign(
+  cache(
+    (
+      icon,
+      {
+        color,
+        height,
+        hFlip,
+        rotate,
+        vFlip,
+        width,
+        wrapSvgContentEnd = defaults.wrapSvgContentEnd,
+        wrapSvgContentStart = defaults.wrapSvgContentStart
+      }
+    ) => {
+      let to
 
-        return hasValues(data)
-          ? {
-              data
-            }
-          : EMPTY.OBJECT
-      },
-      idCases: mapValues(idCases, value => value(icon.id)),
-      paths: types.reduce((a, b) => {
-        a[b] = getIconFilePaths(icon, b)
-
-        return a
-      }, {}),
-      get to() {
+      {
         const iconData = mergeIconData(icon.data, {
           body: wrapSVGContent(
             icon.data.body,
@@ -101,14 +84,18 @@ export default cache(
           width: width ?? iconData.width
         })
 
-        const html = pipe(svg.body, replaceIDs, a =>
-          iconToHTML(a, {
-            ...svg.attributes,
-            style: `color: ${color}`
-          })
+        const {data: html} = pipe(
+          svg.body,
+          replaceIDs,
+          a =>
+            iconToHTML(a, {
+              ...svg.attributes,
+              style: `color: ${color}`
+            }),
+          optimize
         )
 
-        return {
+        to = {
           css: getIconCSS(iconData, {
             color,
             iconSelector: '[icon]'
@@ -134,10 +121,40 @@ export default cache(
           reactElement: parse(html)
         }
       }
+
+      return {
+        ...icon,
+        [key]: {
+          as(fileType) {
+            const data = {
+              css: to.css,
+              json: JSON.stringify(icon.data, undefined, 2),
+              svg: to.html,
+              txt: to.dataUrl
+            }[fileType]
+
+            return hasValues(data)
+              ? {
+                  data
+                }
+              : EMPTY.OBJECT
+          },
+          idCases: mapValues(idCases, value => value(icon.id)),
+          paths: types.reduce((a, b) => {
+            a[b] = getIconFilePaths(icon, b)
+
+            return a
+          }, {}),
+          to
+        }
+      }
+    },
+    {
+      cache: ICON_CACHE,
+      getCacheKey: icon => icon.id
     }
-  }),
+  ),
   {
-    cache: ICON_CACHE,
-    getCacheKey: icon => icon.id
+    key
   }
 )

@@ -8,7 +8,6 @@ import {sort} from 'fast-sort'
 import {component} from '../hocs'
 import {useMemo} from '../hooks/use-memo'
 import {copy} from '../misc'
-import {cache} from '../misc/cache'
 import {Menu} from './menu'
 import {ToolbarButton} from './toolbar-button'
 
@@ -49,13 +48,12 @@ export const Kbd = Object.assign(
     )
   }),
   {
-    text: cache((hotkey, options) =>
+    text: (hotkey, options) =>
       formatForDisplay(hotkey, {
         platform,
         separatorToken: ` ${separator} `,
         useSymbols: false,
         ...options
       })
-    )
   }
 )

@@ -80,6 +80,7 @@
     "react-resizable": "4.0.2",
     "react-shadow": "20.6.0",
     "render-slot": "1.0.0",
+    "svgo": "4.1.0",
     "takumi-js": "2.13.3",
     "use-context-selector": "2.0.0",
     "virtua": "0.54.2",

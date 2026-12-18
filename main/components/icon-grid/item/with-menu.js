@@ -23,6 +23,7 @@ import {
   numbers,
   sizeLabel
 } from '../../../misc'
+import {buildIcon} from '../../../misc/build-icon'
 import {
   DEFAULT_ICON_CUSTOMISATIONS,
   DEFAULT_QUERY_OPTIONS,
@@ -106,8 +107,8 @@ export default Component =>
             (format === 'jpeg' && !iconQuery.data.palette
               ? React.cloneElement
               : identity)(
-              iconQuery.data.more.to.reactElement,
-              mergeProps(iconQuery.data.more.to.reactElement.props, {
+              iconQuery.data[buildIcon.key].to.reactElement,
+              mergeProps(iconQuery.data[buildIcon.key].to.reactElement.props, {
                 style: {
                   backgroundColor: 'white'
                 }
@@ -142,10 +143,10 @@ export default Component =>
                 label: 'To',
                 menu: [
                   ...pipe(
-                    iconQuery.data.more.paths,
+                    iconQuery.data[buildIcon.key].paths,
                     Object.entries,
                     map(([a, b]) => {
-                      const icon = iconQuery.data.more.as(a)
+                      const icon = iconQuery.data[buildIcon.key].as(a)
 
                       return {
                         label: a.toUpperCase(),
@@ -208,7 +209,7 @@ export default Component =>
                   ),
                   'Components',
                   ...pipe(
-                    iconQuery.data.more.to.frameworks,
+                    iconQuery.data[buildIcon.key].to.frameworks,
                     Object.entries,
                     map(([a, b]) => ({
                       label: a,
@@ -512,10 +513,10 @@ export default Component =>
             ])
           },
           {
-            description: size(iconQuery.data.more.idCases),
+            description: size(iconQuery.data[buildIcon.key].idCases),
             label: 'ID cases',
             menu: pipe(
-              iconQuery.data.more.idCases,
+              iconQuery.data[buildIcon.key].idCases,
               Object.entries,
               map(([a, b]) => ({
                 label: sentenceCase(a),

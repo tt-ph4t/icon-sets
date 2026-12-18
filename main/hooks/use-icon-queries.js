@@ -2,11 +2,11 @@ import {defaultIconProps, mergeIconData} from '@iconify/utils'
 import {useQueries, useQuery} from '@tanstack/react-query'
 import {mapValues, pick} from 'es-toolkit'
 
-import {DEFAULT_QUERY_OPTIONS} from '../../misc/constants'
-import {getQueryOptions} from '../../misc/get-query-options'
-import {parseIconName} from '../../misc/parse-icon-name'
-import {useCustomizedIcons} from '../use-customized-icons'
-import buildIcon from './build-icon'
+import {buildIcon} from '../misc/build-icon'
+import {DEFAULT_QUERY_OPTIONS} from '../misc/constants'
+import {getQueryOptions} from '../misc/get-query-options'
+import {parseIconName} from '../misc/parse-icon-name'
+import {useCustomizedIcons} from './use-customized-icons'
 
 const contextQueryOptions = {
   ...DEFAULT_QUERY_OPTIONS,

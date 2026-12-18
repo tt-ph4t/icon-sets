@@ -9,6 +9,7 @@ import {useCustomizedIcons} from '../../../hooks/use-customized-icons'
 import {useFavoritedIcons} from '../../../hooks/use-favorited-icons'
 import {useIconQuery} from '../../../hooks/use-icon-query'
 import {hasValues} from '../../../misc'
+import {buildIcon} from '../../../misc/build-icon'
 import {DEFAULT_ICON_CUSTOMISATIONS, THEME} from '../../../misc/constants'
 import {Slot} from '../../slot'
 import Context from './context'
@@ -73,7 +74,7 @@ export default withQueryBoundary(
       return (
         <>
           <AccessibleIconPrimitive.Root label={iconId}>
-            {React.cloneElement(iconQuery.data.more.to.reactElement, {
+            {React.cloneElement(iconQuery.data[buildIcon.key].to.reactElement, {
               height: 'calc(var(--spacing) * 12)',
               width: 'calc(var(--spacing) * 12)',
               ...props
