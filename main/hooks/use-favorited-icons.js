@@ -1,6 +1,7 @@
 import {useBatchedCallback} from '@tanstack/react-pacer'
-import {last, union, uniq, without} from 'es-toolkit'
+import {last, union, without} from 'es-toolkit'
 import {castArray} from 'es-toolkit/compat'
+import {forEach, pipe, uniq} from 'es-toolkit/fp'
 
 import {filterValidIconIds} from '../misc'
 import {EMPTY} from '../misc/constants'
@@ -8,6 +9,7 @@ import {useCallback} from './use-callback'
 import {useLocalStorage} from './use-local-storage'
 
 const defaultValue = EMPTY.ARRAY
+const resetState = () => defaultValue
 
 export const useFavoritedIcons = Object.assign(
   (key = 'useFavoritedIcons') => {
@@ -16,10 +18,12 @@ export const useFavoritedIcons = Object.assign(
     })
 
     const batchedSetState = useBatchedCallback(items => {
-      setState((...args) => filterValidIconIds(last(items)(...args)))
+      setState((...args) =>
+        pipe(items, last, a => a(...args), filterValidIconIds)
+      )
     })
 
-    const set = new Set(filterValidIconIds(state))
+    const set = pipe(state, filterValidIconIds, a => new Set(a))
 
     return {
       add: useCallback((...iconIds) => {
@@ -33,15 +37,20 @@ export const useFavoritedIcons = Object.assign(
         iconIds.every(iconId => set.has(iconId))
       ),
       reset: useCallback(() => {
-        batchedSetState(() => defaultValue)
+        batchedSetState(resetState)
       }),
       toggle: useCallback((...iconIds) => {
         batchedSetState(state => {
           const a = new Set()
-          const b = new Set(castArray(state))
+          const b = pipe(state, castArray, a => new Set(a))
 
-          for (const iconId of uniq(iconIds))
-            b.has(iconId) ? b.delete(iconId) : a.add(iconId)
+          pipe(
+            iconIds,
+            uniq(),
+            forEach(iconId => {
+              b.has(iconId) ? b.delete(iconId) : a.add(iconId)
+            })
+          )
 
           return [...a, ...b]
         })
@@ -49,6 +58,10 @@ export const useFavoritedIcons = Object.assign(
     }
   },
   {
-    actions: ['toggle', 'add', 'delete']
+    actions: {
+      add: 'Add',
+      delete: 'Delete',
+      toggle: 'Toggle'
+    }
   }
 )

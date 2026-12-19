@@ -2,6 +2,7 @@ import {mergeCustomisations} from '@iconify/utils'
 import {isEqual} from '@ver0/deep-equal'
 import {noop, pick} from 'es-toolkit'
 import {castArray} from 'es-toolkit/compat'
+import {forEach, pipe} from 'es-toolkit/fp'
 
 import {hasValues} from '../misc'
 import {DEFAULT_ICON_CUSTOMISATIONS, EMPTY, ICON_CACHE} from '../misc/constants'
@@ -18,10 +19,11 @@ const useStore = withImmerAtom({
 const withInvalidatedIconCache = (fn = noop, iconIds) => {
   fn()
 
-  if (hasValues(iconIds))
-    for (const iconId of castArray(iconIds)) ICON_CACHE.delete(iconId)
+  if (hasValues(iconIds)) pipe(iconIds, castArray, forEach(ICON_CACHE.delete))
   else ICON_CACHE.clear()
 }
+
+const selectAllIconIds = ({draft}) => Object.keys(draft.current)
 
 export const useCustomizedIcons = Object.assign(
   () => {
@@ -63,8 +65,7 @@ export const useCustomizedIcons = Object.assign(
     }
   },
   {
-    useIconIds: () =>
-      useStore().useSelectValue(({draft}) => Object.keys(draft.current)),
+    useIconIds: () => useStore().useSelectValue(selectAllIconIds),
     useSelect: iconId =>
       useStore().useSelectValue(
         ({draft}) => ({

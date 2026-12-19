@@ -372,12 +372,16 @@ export default Component =>
                 ]
               },
               'Favorite',
-              ...useFavoritedIcons.actions.map(a => ({
-                label: sentenceCase(a),
-                onClick: () => {
-                  favoritedIcons[a](context.iconId)
-                }
-              })),
+              ...pipe(
+                useFavoritedIcons.actions,
+                Object.entries,
+                map(([a, b]) => ({
+                  label: b,
+                  onClick: () => {
+                    favoritedIcons[a](context.iconId)
+                  }
+                }))
+              ),
               ...menu
             ],
             onClick: () => {

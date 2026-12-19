@@ -9,17 +9,18 @@ import {Menu} from './menu'
 import {Slot} from './slot'
 
 export const Button = Object.assign(component(VscodeButton), {
-  Group: component(({data, ...sharedProps}) => (
+  Group: component(({data, ...SlotProps}) => (
     <VscodeButtonGroup>
       {pipe(
-        castArray(data),
+        data,
+        castArray,
         filter(isPlainObject),
         map(({menu, ...props}) => (
           <Menu
             data={menu}
             key={getId(menu, props)}
             render={
-              <Slot {...sharedProps}>
+              <Slot {...SlotProps}>
                 <Button secondary {...props} />
               </Slot>
             }

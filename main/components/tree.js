@@ -22,7 +22,8 @@ const renderItems = data =>
 
 const normalizeData = data =>
   pipe(
-    castArray(data),
+    data,
+    castArray,
     filter(isPlainObject),
     map(({children, ...rest}) => ({
       children: normalizeData(children),

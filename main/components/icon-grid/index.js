@@ -21,6 +21,7 @@ import {
   uniq
 } from 'es-toolkit'
 import {reverse} from 'es-toolkit/compat'
+import {map, pipe} from 'es-toolkit/fp'
 import {sort} from 'fast-sort'
 
 import {component} from '../../hocs'
@@ -128,28 +129,38 @@ export const IconGrid = Object.assign(
                           children: pluralize(state.iconIds, 'icon'),
                           menu: hasFilteredIconIds && [
                             'Favorite',
-                            ...useFavoritedIcons.actions.map(a => ({
-                              label: sentenceCase(a),
-                              onClick: () => {
-                                favoritedIcons[a](...state.iconIds)
-                              }
-                            })),
+                            ...pipe(
+                              useFavoritedIcons.actions,
+                              Object.entries,
+                              map(([a, b]) => ({
+                                label: b,
+                                onClick: () => {
+                                  favoritedIcons[a](...state.iconIds)
+                                }
+                              }))
+                            ),
                             'Sort',
-                            ...Object.entries(SORT_DIRECTIONS).map(
-                              ([a, b]) => ({
+                            ...pipe(
+                              SORT_DIRECTIONS,
+                              Object.entries,
+                              map(([a, b]) => ({
                                 ...b,
                                 onClick: () => {
                                   batcher.addItem(iconIds => sort(iconIds)[a]())
                                 }
-                              })
+                              }))
                             ),
                             'More',
-                            ...Object.entries(actions).map(([a, b]) => ({
-                              label: sentenceCase(a),
-                              onClick: () => {
-                                batcher.addItem(b)
-                              }
-                            })),
+                            ...pipe(
+                              actions,
+                              Object.entries,
+                              map(([a, b]) => ({
+                                label: sentenceCase(a),
+                                onClick: () => {
+                                  batcher.addItem(b)
+                                }
+                              }))
+                            ),
                             {
                               label: 'Sample',
                               onClick: () => {

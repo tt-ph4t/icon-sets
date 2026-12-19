@@ -1,8 +1,8 @@
 import {isString} from '@sindresorhus/is'
 import {detectPlatform, formatForDisplay} from '@tanstack/react-hotkeys'
 import {capitalCase} from 'change-case'
-import {union} from 'es-toolkit'
 import {castArray} from 'es-toolkit/compat'
+import {filter, join, pipe, union} from 'es-toolkit/fp'
 import {sort} from 'fast-sort'
 
 import {component} from '../hocs'
@@ -12,16 +12,25 @@ import {Menu} from './menu'
 import {ToolbarButton} from './toolbar-button'
 
 const platform = detectPlatform()
-const platforms = union([platform], sort(['mac', 'windows', 'linux']).asc())
+
+const platforms = pipe(
+  platform,
+  castArray,
+  union(sort(['mac', 'windows', 'linux']).asc())
+)
+
 const separator = '+'
 
 export const Kbd = Object.assign(
   component(({keys, ...props}) => {
     const hotkey = useMemo(
       () =>
-        castArray(keys)
-          .filter(value => isString(value) && value !== 'Unidentified')
-          .join(separator),
+        pipe(
+          keys,
+          castArray,
+          filter(a => isString(a) && a !== 'Unidentified'),
+          join(separator)
+        ),
       [keys]
     )
 
