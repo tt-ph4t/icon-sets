@@ -1,11 +1,11 @@
 import {useFps} from '@reactuses/core'
+import {useUpdate} from 'ahooks'
 import React from 'react'
 
 import {Slot} from '../../components/slot'
 import {ToolbarButton} from '../../components/toolbar-button'
 import {component} from '../../hocs'
 import {useSettings} from '../../hooks/use-settings'
-import {useUpdate} from '../../hooks/use-update'
 import {copy} from '../../misc'
 
 const Fps = component(props => {

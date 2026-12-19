@@ -9,7 +9,6 @@ import {useOnceEffect} from '../hooks/use-once-effect'
 import {useRef} from '../hooks/use-ref'
 import {EMPTY} from '../misc/constants'
 import {withImmerAtom} from '../misc/with-immer-atom'
-import {useProgress} from './progress'
 import {Slot} from './slot'
 
 const changeEvent = new Event('change')
@@ -36,7 +35,6 @@ export const VscodeDevToolbar = component(props => {
   const ref = useRef()
   const selectorElementRef = useRef()
   const store = useStore()
-  const progress = useProgress()
   const theme = store.useSelectValue('ids')
 
   useOnceEffect(() => {
@@ -74,14 +72,12 @@ export const VscodeDevToolbar = component(props => {
   useEventListener(
     changeEvent.type,
     () => {
-      progress.with(() => {
-        cycled.index = theme.ids.findIndex(
-          id => id.value === selectorElementRef.current.value
-        )
+      cycled.index = theme.ids.findIndex(
+        id => id.value === selectorElementRef.current.value
+      )
 
-        store.set(({draft}) => {
-          draft.id = selectorElementRef.current.value
-        })
+      store.set(({draft}) => {
+        draft.id = selectorElementRef.current.value
       })
     },
     {

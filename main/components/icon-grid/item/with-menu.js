@@ -38,7 +38,6 @@ import {timeAgo} from '../../../misc/time-ago'
 import {File} from '../../file'
 import {Menu} from '../../menu'
 import {Popover} from '../../popover'
-import {useProgress} from '../../progress'
 import {Slot} from '../../slot'
 import useSearchTerm from '../use-search-term'
 import Context from './context'
@@ -71,7 +70,6 @@ export default Component =>
     const favoritedIcons = useFavoritedIcons()
     const {iconCustomisations} = useCustomizedIcons.useSelect(context.iconId)
     const searchTerm = useSearchTerm()
-    const progress = useProgress()
 
     const {global: globalIconCustomisations} = useCustomizedIcons
       .useStore()
@@ -176,38 +174,36 @@ export default Component =>
                           ],
                           compact(), // ?
                           map(({onClick, ...rest}) => ({
-                            onClick: () => {
-                              progress.with(async () => {
-                                pipe(
-                                  await takumi(
-                                    (a === 'jpeg' && !iconQuery.data.palette
-                                      ? React.cloneElement
-                                      : identity)(
+                            onClick: async () => {
+                              pipe(
+                                await takumi(
+                                  (a === 'jpeg' && !iconQuery.data.palette
+                                    ? React.cloneElement
+                                    : identity)(
+                                    iconQuery.data[buildIcon.key].to
+                                      .reactElement,
+                                    mergeProps(
                                       iconQuery.data[buildIcon.key].to
-                                        .reactElement,
-                                      mergeProps(
-                                        iconQuery.data[buildIcon.key].to
-                                          .reactElement.props,
-                                        {
-                                          style: {
-                                            backgroundColor: 'white'
-                                          }
+                                        .reactElement.props,
+                                      {
+                                        style: {
+                                          backgroundColor: 'white'
                                         }
-                                      )
-                                    ),
-                                    {
-                                      ...iconSize,
-                                      format: a
-                                    }
+                                      }
+                                    )
                                   ),
-                                  castArray,
-                                  blobParts =>
-                                    new Blob(blobParts, {
-                                      type: mime.getType(a)
-                                    }),
-                                  onClick
-                                )
-                              })
+                                  {
+                                    ...iconSize,
+                                    format: a
+                                  }
+                                ),
+                                castArray,
+                                blobParts =>
+                                  new Blob(blobParts, {
+                                    type: mime.getType(a)
+                                  }),
+                                onClick
+                              )
                             },
                             ...rest
                           }))
