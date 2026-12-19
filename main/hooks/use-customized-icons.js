@@ -19,7 +19,14 @@ const useStore = withImmerAtom({
 const withInvalidatedIconCache = (fn = noop, iconIds) => {
   fn()
 
-  if (hasValues(iconIds)) pipe(iconIds, castArray, forEach(ICON_CACHE.delete))
+  if (hasValues(iconIds))
+    pipe(
+      iconIds,
+      castArray,
+      forEach(iconId => {
+        ICON_CACHE.delete(iconId)
+      })
+    )
   else ICON_CACHE.clear()
 }
 

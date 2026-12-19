@@ -19,7 +19,9 @@ import {getIconFilePaths, hasValues} from './'
 import {cache} from './cache'
 import {EMPTY, ICON_CACHE} from './constants'
 
-const key = Symbol()
+Symbol
+const key = crypto.randomUUID()
+
 const types = ['css', 'json', 'svg', 'txt']
 
 const idCases =
