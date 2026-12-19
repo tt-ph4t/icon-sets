@@ -29,14 +29,17 @@ const Loading = component(props => {
   const network = useNetwork()
 
   return (
-    <Slot
-      style={
-        network.online || {
-          '--vscode-progressBar-background': THEME.COLORS.ERROR
-        }
-      }>
-      <ProgressBar.Global visible={isQueryBusy || !network.online} {...props} />
-    </Slot>
+    <React.Activity
+      mode={isQueryBusy || !network.online ? 'visible' : 'hidden'}>
+      <Slot
+        style={
+          network.online || {
+            '--vscode-progressBar-background': THEME.COLORS.ERROR
+          }
+        }>
+        <ProgressBar {...props} />
+      </Slot>
+    </React.Activity>
   )
 })
 
