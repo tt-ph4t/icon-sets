@@ -7,6 +7,7 @@ import {capitalCase, sentenceCase} from 'change-case'
 import {findKey, identity, mapValues, range} from 'es-toolkit'
 import {castArray, size} from 'es-toolkit/compat'
 import {compact, filter, join, map, pick, pipe, union} from 'es-toolkit/fp'
+import mime from 'mime'
 import React from 'react'
 
 import {component} from '../../../hocs'
@@ -100,28 +101,6 @@ export default Component =>
       a => isEqual(a, defaultIconSizeCustomisations)
     )
 
-    const getTakumiBlob = useCallback(
-      async format =>
-        new Blob([
-          await takumi(
-            (format === 'jpeg' && !iconQuery.data.palette
-              ? React.cloneElement
-              : identity)(
-              iconQuery.data[buildIcon.key].to.reactElement,
-              mergeProps(iconQuery.data[buildIcon.key].to.reactElement.props, {
-                style: {
-                  backgroundColor: 'white'
-                }
-              })
-            ),
-            {
-              ...iconSize,
-              format
-            }
-          )
-        ])
-    )
-
     const iconAliases = useMemo(
       () =>
         pipe(
@@ -199,7 +178,35 @@ export default Component =>
                           map(({onClick, ...rest}) => ({
                             onClick: () => {
                               progress.with(async () => {
-                                await onClick(await getTakumiBlob(a))
+                                pipe(
+                                  await takumi(
+                                    (a === 'jpeg' && !iconQuery.data.palette
+                                      ? React.cloneElement
+                                      : identity)(
+                                      iconQuery.data[buildIcon.key].to
+                                        .reactElement,
+                                      mergeProps(
+                                        iconQuery.data[buildIcon.key].to
+                                          .reactElement.props,
+                                        {
+                                          style: {
+                                            backgroundColor: 'white'
+                                          }
+                                        }
+                                      )
+                                    ),
+                                    {
+                                      ...iconSize,
+                                      format: a
+                                    }
+                                  ),
+                                  castArray,
+                                  blobParts =>
+                                    new Blob(blobParts, {
+                                      type: mime.getType(a)
+                                    }),
+                                  onClick
+                                )
                               })
                             },
                             ...rest

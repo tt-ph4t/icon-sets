@@ -2,6 +2,7 @@ import {File as PierreFile} from '@pierre/diffs/react'
 import {VscodeToolbarContainer} from '@vscode-elements/react-elements'
 import {castArray} from 'es-toolkit/compat'
 import {map, omit, pipe, sample} from 'es-toolkit/fp'
+import mime from 'mime'
 
 import {component} from '../hocs'
 import {useMemo} from '../hooks/use-memo'
@@ -112,7 +113,15 @@ const StyledPierreFile = component(props => {
 
 export const File = component(({contents, name, ...props}) => {
   const blob = useMemo(
-    () => pipe(contents, castArray, a => new Blob(a)),
+    () =>
+      pipe(
+        contents,
+        castArray,
+        a =>
+          new Blob(a, {
+            type: mime.getType(name)
+          })
+      ),
     [contents]
   )
 
