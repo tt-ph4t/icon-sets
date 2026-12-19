@@ -113,7 +113,6 @@ export default Component =>
       <Menu
         data={[
           {
-            icon: favoritedIcons.has(context.iconId) ? 'bookmark' : undefined,
             label: capitalCase(iconQuery.data.name),
             menu: [
               {
@@ -386,10 +385,7 @@ export default Component =>
                 }))
               ),
               ...menu
-            ],
-            onClick: () => {
-              favoritedIcons.toggle(context.iconId)
-            }
+            ]
           },
           {
             separator: true
