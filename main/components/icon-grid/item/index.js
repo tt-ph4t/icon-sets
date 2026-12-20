@@ -1,8 +1,7 @@
+import {SVG} from '@mhaadi/svg'
 import {isEqual} from '@ver0/deep-equal'
 import {VscodeIcon} from '@vscode-elements/react-elements'
 import {identity} from 'es-toolkit'
-import {AccessibleIcon as AccessibleIconPrimitive} from 'radix-ui'
-import React from 'react'
 
 import {component} from '../../../hocs'
 import {useCustomizedIcons} from '../../../hooks/use-customized-icons'
@@ -73,13 +72,12 @@ export default withQueryBoundary(
 
       return (
         <>
-          <AccessibleIconPrimitive.Root label={iconId}>
-            {React.cloneElement(iconQuery.data[buildIcon.key].to.reactElement, {
-              height: 'calc(var(--spacing) * 12)',
-              width: 'calc(var(--spacing) * 12)',
-              ...props
-            })}
-          </AccessibleIconPrimitive.Root>
+          <SVG
+            size='calc(var(--spacing) * 12)'
+            src={iconQuery.data[buildIcon.key].to.html}
+            title={iconId}
+            {...props}
+          />
           <div
             style={{
               display: 'flex',
