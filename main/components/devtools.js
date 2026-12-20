@@ -2,6 +2,7 @@ import {TanStackDevtools} from '@tanstack/react-devtools'
 import {hotkeysDevtoolsPlugin} from '@tanstack/react-hotkeys-devtools'
 import {pacerDevtoolsPlugin} from '@tanstack/react-pacer-devtools'
 import {ReactQueryDevtoolsPanel} from '@tanstack/react-query-devtools/build/modern/production.js'
+import {map, pipe} from 'es-toolkit/fp'
 
 import {component} from '../hocs'
 import {useSettings} from '../hooks/use-settings'
@@ -12,15 +13,19 @@ import {ToolbarButton} from './toolbar-button'
 
 const TanStackDevtoolsProps = {
   plugins: [
-    ...Object.entries(QUERY_CLIENT).map(([a, b]) => ({
-      name: `TanStack Query (${a})`,
-      render: (
-        <ReactQueryDevtoolsPanel
-          client={b}
-          theme={THEME.DEFAULT_COLOR_SCHEME}
-        />
-      )
-    })),
+    ...pipe(
+      QUERY_CLIENT,
+      Object.entries,
+      map(([a, b]) => ({
+        name: `TanStack Query (${a})`,
+        render: (
+          <ReactQueryDevtoolsPanel
+            client={b}
+            theme={THEME.DEFAULT_COLOR_SCHEME}
+          />
+        )
+      }))
+    ),
     pacerDevtoolsPlugin(),
     hotkeysDevtoolsPlugin()
   ]

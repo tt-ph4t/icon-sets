@@ -20,16 +20,8 @@ const families = mapValues(
       monospace: 'Geist Mono',
       sansSerif: 'Geist'
     },
-    'IBM Plex': {
-      monospace: 'IBM Plex Mono',
-      sansSerif: 'IBM Plex Sans'
-    },
     Inter: {
       sansSerif: 'Inter'
-    },
-    Noto: {
-      monospace: 'Noto Sans Mono',
-      sansSerif: 'Noto Sans'
     },
     Roboto: {
       monospace: 'Roboto Mono',

@@ -156,7 +156,7 @@ export const File = component(({contents, name, ...props}) => {
             {prettyBytes(blob)}
           </ToolbarButton>
         </VscodeToolbarContainer>
-        <Theme disabled />
+        <Theme />
       </div>
     </div>
   )

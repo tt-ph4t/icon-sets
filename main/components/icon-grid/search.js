@@ -9,20 +9,11 @@ import {useUpdateEffect} from '../../hooks/use-update-effect'
 import {isWordChar} from '../../misc'
 import {EMPTY} from '../../misc/constants'
 import {Input} from '../input'
-import {Kbd} from '../kbd'
-import {Menu} from '../menu'
 import {Slot} from '../slot'
 import ColorPicker from './color-picker'
 import useSearchTerm from './use-search-term'
 
 const hotkeys = ['/', 'ctrl + f']
-
-const hotkeysMenu = (
-  <Menu
-    data={['Hotkeys', ...hotkeys.map(Kbd.text)]}
-    render={<VscodeIcon name='search' slot='content-before' />}
-  />
-)
 
 const Search = component(({children, ...props}) => {
   const ref = useRef()
@@ -57,7 +48,7 @@ const Search = component(({children, ...props}) => {
         placeholder='Search'
         value={searchTermState}
         {...props}>
-        {hotkeysMenu}
+        <VscodeIcon name='search' slot='content-before' />
         {React.Children.map(children, children => (
           <div slot='content-after'>{children}</div>
         ))}

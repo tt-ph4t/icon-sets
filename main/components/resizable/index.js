@@ -5,11 +5,9 @@ import './index.css'
 
 const minConstraints = [0, 0]
 
-export const Resizable = Object.assign(
-  component(({as: Component = ResizablePrimitive, ...props}) => (
-    <Component minConstraints={minConstraints} {...props} />
-  )),
-  {
-    Box: component(props => <Resizable as={ResizableBox} {...props} />)
-  }
-)
+const withDefaultProps = Component =>
+  component(props => <Component minConstraints={minConstraints} {...props} />)
+
+export const Resizable = Object.assign(withDefaultProps(ResizablePrimitive), {
+  Box: withDefaultProps(ResizableBox)
+})

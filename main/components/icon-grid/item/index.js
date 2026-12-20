@@ -1,7 +1,6 @@
 import {SVG} from '@mhaadi/svg'
 import {isEqual} from '@ver0/deep-equal'
 import {VscodeIcon} from '@vscode-elements/react-elements'
-import {identity} from 'es-toolkit'
 
 import {component} from '../../../hocs'
 import {useCustomizedIcons} from '../../../hooks/use-customized-icons'
@@ -61,36 +60,44 @@ const Badge = Object.assign(
   }
 )
 
+const Svg = Object.assign(
+  component(props => {
+    const {iconId} = Context.useSelectValue('iconId')
+    const iconQuery = useIconQuery(iconId, Svg.queryOptions)
+
+    return (
+      <SVG
+        size='calc(var(--spacing) * 12)'
+        src={iconQuery.data}
+        title={iconId}
+        {...props}
+      />
+    )
+  }),
+  {
+    queryOptions: {
+      select: icon => icon[buildIcon.key].to.html
+    }
+  }
+)
+
 export default withQueryBoundary(
   withMenu(
-    component(props => {
-      const {iconId} = Context.useSelectValue('iconId')
-
-      const iconQuery = useIconQuery(iconId, {
-        select: identity
-      })
-
-      return (
-        <>
-          <SVG
-            size='calc(var(--spacing) * 12)'
-            src={iconQuery.data[buildIcon.key].to.html}
-            title={iconId}
-            {...props}
-          />
-          <div
-            style={{
-              display: 'flex',
-              flexDirection: 'column',
-              position: 'absolute',
-              right: 0,
-              top: 0
-            }}>
-            <Badge.Favorited />
-            <Badge.Customized />
-          </div>
-        </>
-      )
-    })
+    component(props => (
+      <>
+        <Svg {...props} />
+        <div
+          style={{
+            display: 'flex',
+            flexDirection: 'column',
+            position: 'absolute',
+            right: 0,
+            top: 0
+          }}>
+          <Badge.Favorited />
+          <Badge.Customized />
+        </div>
+      </>
+    ))
   )
 )
