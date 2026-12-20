@@ -13,6 +13,7 @@ import {Menu} from '../../components/menu'
 import {Slot} from '../../components/slot'
 import {ToolbarButton} from '../../components/toolbar-button'
 import {component} from '../../hocs'
+import {useIsQueryBusy} from '../../hooks/use-is-query-busy'
 import {useRef} from '../../hooks/use-ref'
 import {hasValues, numbers} from '../../misc'
 import {DEFAULT_QUERY_OPTIONS} from '../../misc/constants'
@@ -35,8 +36,9 @@ const useStore = withImmerAtom({
 const useCanPrefetch = () => {
   const network = useNetwork()
   const documentVisibility = useDocumentVisibility()
+  const isQueryBusy = useIsQueryBusy()
 
-  return documentVisibility !== 'hidden' && network.online
+  return documentVisibility !== 'hidden' && network.online && !isQueryBusy
 }
 
 const defaultRef = () => 0

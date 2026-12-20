@@ -1,13 +1,17 @@
+import {isTruthy} from '@sindresorhus/is'
 import {
   useIsFetching,
   useIsMutating,
   useIsRestoring
 } from '@tanstack/react-query'
+import {map, pipe} from 'es-toolkit/fp'
+import {some} from 'es-toolkit/fp/iterator'
 
-export const useIsQueryBusy = (...args) => {
-  const isFetching = Boolean(useIsFetching(...args))
-  const isMutating = Boolean(useIsMutating(...args))
-  const isRestoring = useIsRestoring(...args)
+const hooks = [useIsFetching, useIsMutating, useIsRestoring]
 
-  return isFetching || isMutating || isRestoring
-}
+export const useIsQueryBusy = (...args) =>
+  pipe(
+    hooks,
+    map(a => a(...args)),
+    some(isTruthy)
+  )
