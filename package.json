@@ -31,7 +31,7 @@
     "@tanstack/react-pacer-devtools": "0.9.1",
     "@tanstack/react-query": "5.108.9",
     "@tanstack/react-query-devtools": "5.108.9",
-    "@uiw/react-color": "2.10.10",
+    "@uiw/react-color": "2.10.11",
     "@ver0/deep-equal": "2.1.2",
     "@vitejs/plugin-react-swc": "4.3.3",
     "@vscode-elements/react-elements": "2.4.0",
