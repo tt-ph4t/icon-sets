@@ -23,11 +23,13 @@ const cycled = new Cycled(useStore.initial.ids)
 
 export const useTheme = () => {
   const state = useStore().useValue()
+  const isDark = state.id.includes('dark')
 
   return {
     ...state,
+    current: isDark ? 'dark' : 'light',
     cycled,
-    isDark: state.id.includes('dark')
+    isDark
   }
 }
 

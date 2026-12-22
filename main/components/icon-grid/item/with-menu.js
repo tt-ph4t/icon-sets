@@ -38,7 +38,6 @@ import {takumi} from '../../../misc/takumi'
 import {timeAgo} from '../../../misc/time-ago'
 import {File} from '../../file'
 import {Menu} from '../../menu'
-import {Popover} from '../../popover'
 import {Slot} from '../../slot'
 import useSearchTerm from '../use-search-term'
 import Context from './context'
@@ -126,17 +125,11 @@ export default Component =>
                       const icon = iconQuery.data[buildIcon.key].as(a)
 
                       return {
+                        disabled: !hasValues(icon),
                         label: a.toUpperCase(),
-                        wrapper: children =>
-                          hasValues(icon) && (
-                            <Popover.Primitive
-                              content={
-                                <File contents={icon.data} name={b.label} />
-                              }
-                              render={children}
-                              side='right'
-                            />
-                          )
+                        popover: () => (
+                          <File contents={icon.data} name={b.label} />
+                        )
                       }
                     })
                   ),
@@ -215,12 +208,8 @@ export default Component =>
                     Object.entries,
                     map(([a, b]) => ({
                       label: a,
-                      wrapper: children => (
-                        <Popover.Primitive
-                          content={<File contents={b.data} name={b.fileName} />}
-                          render={children}
-                          side='right'
-                        />
+                      popover: () => (
+                        <File contents={b.data} name={b.fileName} />
                       )
                     }))
                   ),
@@ -229,93 +218,87 @@ export default Component =>
                   },
                   {
                     label: 'Iconify API',
-                    wrapper: children => (
-                      <Popover.Primitive
-                        content={
-                          <File
-                            contents={pipe(
-                              {
-                                CSS: () => {
-                                  const url = new URL(
-                                    `${ICONIFY_API_URLS[0]}/${iconSetQuery.data.prefix}.css?icons=${iconQuery.data.name}`
-                                  )
+                    popover: () => (
+                      <File
+                        contents={pipe(
+                          {
+                            CSS: () => {
+                              const url = new URL(
+                                `${ICONIFY_API_URLS[0]}/${iconSetQuery.data.prefix}.css?icons=${iconQuery.data.name}`
+                              )
 
-                                  url.searchParams.set(
-                                    'color',
-                                    globalIconCustomisations.color
-                                  )
+                              url.searchParams.set(
+                                'color',
+                                globalIconCustomisations.color
+                              )
+
+                              return url
+                            },
+                            JSON: () => {
+                              const url = new URL(
+                                `${ICONIFY_API_URLS[0]}/${iconSetQuery.data.prefix}.json?icons=${iconQuery.data.name}`
+                              )
+
+                              url.searchParams.set('pretty', true)
+
+                              return url
+                            },
+                            SVG: () => {
+                              const url = new URL(
+                                `${ICONIFY_API_URLS[0]}/${iconSetQuery.data.prefix}/${iconQuery.data.name}.svg`
+                              )
+
+                              url.searchParams.set(
+                                'color',
+                                globalIconCustomisations.color
+                              )
+
+                              mapValues(iconSize, (a, b) => {
+                                url.searchParams.set(b, a)
+                              })
+
+                              url.searchParams.set(
+                                'flip',
+                                pipe(
+                                  iconCustomisations,
+                                  pipe(flipDirections, Object.keys, pick),
+                                  Object.entries,
+                                  map(([a, b]) => b && flipDirections[a]),
+                                  compact(),
+                                  String,
+                                  a => a.toLowerCase()
+                                )
+                              )
+
+                              url.searchParams.set(
+                                'rotate',
+                                iconCustomisations.rotate
+                              )
+
+                              url.searchParams.set('box', true)
+
+                              return url
+                            }
+                          },
+                          Object.entries,
+                          map(
+                            ([a, b]) =>
+                              `# ${a}\n${pipe(
+                                ICONIFY_API_URLS,
+                                map(a => {
+                                  const url = b()
+
+                                  url.hostname = new URL(a).hostname
 
                                   return url
-                                },
-                                JSON: () => {
-                                  const url = new URL(
-                                    `${ICONIFY_API_URLS[0]}/${iconSetQuery.data.prefix}.json?icons=${iconQuery.data.name}`
-                                  )
-
-                                  url.searchParams.set('pretty', true)
-
-                                  return url
-                                },
-                                SVG: () => {
-                                  const url = new URL(
-                                    `${ICONIFY_API_URLS[0]}/${iconSetQuery.data.prefix}/${iconQuery.data.name}.svg`
-                                  )
-
-                                  url.searchParams.set(
-                                    'color',
-                                    globalIconCustomisations.color
-                                  )
-
-                                  mapValues(iconSize, (a, b) => {
-                                    url.searchParams.set(b, a)
-                                  })
-
-                                  url.searchParams.set(
-                                    'flip',
-                                    pipe(
-                                      iconCustomisations,
-                                      pipe(flipDirections, Object.keys, pick),
-                                      Object.entries,
-                                      map(([a, b]) => b && flipDirections[a]),
-                                      compact(),
-                                      String,
-                                      a => a.toLowerCase()
-                                    )
-                                  )
-
-                                  url.searchParams.set(
-                                    'rotate',
-                                    iconCustomisations.rotate
-                                  )
-
-                                  url.searchParams.set('box', true)
-
-                                  return url
-                                }
-                              },
-                              Object.entries,
-                              map(
-                                ([a, b]) =>
-                                  `# ${a}\n${pipe(
-                                    ICONIFY_API_URLS,
-                                    map(a => {
-                                      const url = b()
-
-                                      url.hostname = new URL(a).hostname
-
-                                      return url
-                                    }),
-                                    join('\n')
-                                  )}`
-                              ),
-                              join('\n\n'),
-                              a => `# https://iconify.design/docs/api\n\n${a}`
-                            )}
-                            name='.md'
-                          />
-                        }
-                        render={children}
-                        side='right'
+                                }),
+                                join('\n')
+                              )}`
+                          ),
+                          join('\n\n'),
+                          a => `# https://iconify.design/docs/api\n\n${a}`
+                        )}
+                        name='.md'
                       />
                     )
                   }
@@ -518,21 +501,16 @@ export default Component =>
           {
             description: size(iconQuery.data[buildIcon.key].idCases),
             label: 'ID cases',
-            menu: pipe(
-              iconQuery.data[buildIcon.key].idCases,
-              Object.entries,
-              map(([a, b]) => ({
-                label: sentenceCase(a),
-                menu: [
-                  b,
-                  {
-                    label: 'Copy',
-                    onClick: () => {
-                      copy(b)
-                    }
-                  }
-                ]
-              }))
+            popover: () => (
+              <File
+                contents={pipe(
+                  iconQuery.data[buildIcon.key].idCases,
+                  Object.entries,
+                  map(([a, b]) => `# ${sentenceCase(a)}\n${b}`),
+                  join('\n\n')
+                )}
+                name='.md'
+              />
             )
           },
           {

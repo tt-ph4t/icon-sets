@@ -61,11 +61,11 @@ importers:
         specifier: 0.10.17
         version: 0.10.17(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(csstype@3.2.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@tanstack/react-hotkeys':
-        specifier: 1.0.1
-        version: 1.0.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: 1.1.0
+        version: 1.1.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@tanstack/react-hotkeys-devtools':
-        specifier: 1.0.1
-        version: 1.0.1(@solidjs/web@2.0.5(solid-js@2.0.5))(@tanstack/hotkeys@1.0.1)(@tanstack/react-devtools@0.10.17(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(csstype@3.2.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(csstype@3.2.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: 1.0.2
+        version: 1.0.2(@solidjs/web@2.0.6(solid-js@2.0.6))(@tanstack/hotkeys@1.1.0)(@tanstack/react-devtools@0.10.17(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(csstype@3.2.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(csstype@3.2.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@tanstack/react-pacer':
         specifier: 0.24.1
         version: 0.24.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -239,7 +239,7 @@ importers:
         version: 2.0.0(react@19.3.1)(scheduler@0.28.0)
       virtua:
         specifier: 0.56.1
-        version: 0.56.1(@solidjs/web@2.0.5(solid-js@2.0.5))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        version: 0.56.1(@solidjs/web@2.0.6(solid-js@2.0.6))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       vite:
         specifier: 7.3.2
         version: 7.3.2(lightningcss@1.33.0)(terser@5.51.2)
@@ -2636,15 +2636,15 @@ packages:
     peerDependencies:
       solid-js: ^1.6.12
 
-  '@solidjs/signals@2.0.5':
-    resolution: {integrity: sha512-oiqlo1pQYs6YjXqmdHv7Iw8K8LPUeez0JHrLCViZg7JfPGyF+0yTjPLoI9tsW6GIla6dPwFuVX+1ChSWpuGugQ==}
+  '@solidjs/signals@2.0.6':
+    resolution: {integrity: sha512-AY8ZIcCPLAuS0MBX0QhDUtZmrah6rvfqIoUYoepDhugQG2IcCJ/qLpmwl+6uilF9K6Rn4ZT1OMqtq1ucgqJ2Dg==}
     engines: {node: '>=22.12.0'}
 
-  '@solidjs/web@2.0.5':
-    resolution: {integrity: sha512-Ko6SGud0TeytNFpho1jw4O86cUjZkSUdOqY8OR150LSzqTu8e5CsA1fWZdcSwrH9hmqM3Ky9wRr/E+yG+LiDrg==}
+  '@solidjs/web@2.0.6':
+    resolution: {integrity: sha512-UqhMQIU38ErYq4hGEVnGNzXCkr0I3uOJ4lSEtg2nnd4U9Zi7KkBoxrSZi38AZ1SlZSEKzrbCNcNqAF9BkeDPYQ==}
     engines: {node: '>=22.12.0'}
     peerDependencies:
-      solid-js: ^2.0.5
+      solid-js: ^2.0.6
 
   '@svgt/core@0.2.0':
     resolution: {integrity: sha512-z5KTvjHoxIjtqAQtIjYBviNMkz4I7QboozkxrGTTRxlYG8NjjCk/QvOFHZBmVyMydYZ/cS7c8Z29vBya0NDzrQ==}
@@ -2929,14 +2929,14 @@ packages:
       typescript:
         optional: true
 
-  '@tanstack/hotkeys-devtools@1.15.1':
-    resolution: {integrity: sha512-tHN7bq9MWxEEOE3G0a/r9U2uP+yreRKKsLeMr5LU/GRFjBICvxTmV0Whni7FYyGN+vf5e3NDMVKWl7uUhGmFqQ==}
+  '@tanstack/hotkeys-devtools@1.15.2':
+    resolution: {integrity: sha512-4V5+xX3I22BBnWpfvZqe5fANAtl6nE/62t3sSQEAZD2avJgFq63pmP9+J2IEY7jyXY0AWJgmiiWnOCJ5ysjHgg==}
     engines: {node: '>=22.12.0'}
     peerDependencies:
-      '@tanstack/hotkeys': 1.0.1
+      '@tanstack/hotkeys': 1.1.0
 
-  '@tanstack/hotkeys@1.0.1':
-    resolution: {integrity: sha512-x3jkEZb9TipvEPQDxQPMZrUPxHWyHa2uYUlt09yDf1MpY54CUQPzOGUocB5fBWTPyV1s5icPs+a0qxuVVupJ9g==}
+  '@tanstack/hotkeys@1.1.0':
+    resolution: {integrity: sha512-p3/D+XIgHS3x3JVD6zD14z13INQsBoPAzIMkB8byrp1uLKxg5PIy2dLthC2foq6ZXTWHv3gRI6TTfVewJQA9Gw==}
     engines: {node: '>=20'}
 
   '@tanstack/match-sorter-utils@9.2.6':
@@ -2968,8 +2968,8 @@ packages:
       react: '>=16.8'
       react-dom: '>=16.8'
 
-  '@tanstack/react-hotkeys-devtools@1.0.1':
-    resolution: {integrity: sha512-BG7TQqmrCDFAGJ0fmAV7cKFTaATHPs4jQFVPAttMrEsIw4shQdQ7FsDz4NysaoGMNqYyxpq90WI8g1Ww+RQ4fg==}
+  '@tanstack/react-hotkeys-devtools@1.0.2':
+    resolution: {integrity: sha512-hZ2tYptqDu8ymhoIJ8ALx5EDnW4uWIpVHeV8GWiTra/VtzTeRaW1WKCIrVgxEo01hEmLBrFTsAJ4ulzVOzVVSQ==}
     engines: {node: '>=20'}
     peerDependencies:
       '@tanstack/react-devtools': '>=0.10.14'
@@ -2981,8 +2981,8 @@ packages:
       '@tanstack/react-devtools':
         optional: true
 
-  '@tanstack/react-hotkeys@1.0.1':
-    resolution: {integrity: sha512-0O+GXd4iayOkP/FaljwKjvuNM93YwukwSqz97fafWBYhClkwHdp9CnJhna3nSvz4obthSJio3Dw8//lN2/z+7g==}
+  '@tanstack/react-hotkeys@1.1.0':
+    resolution: {integrity: sha512-jG1hB+4OCkh/um9PKasiJH2YxCX/nSSKeN7LXISSNzcLQ/D2dFzcDsKaUGhZdSBRAxOUrAbTKiMXRlN4lcBUvQ==}
     engines: {node: '>=20'}
     peerDependencies:
       react: '>=18.0.0'
@@ -4655,8 +4655,8 @@ packages:
   magic-string@0.30.21:
     resolution: {integrity: sha512-vd2F4YUyEXKGcLHoq+TEyCjxueSeHnFxyyjNp80yg0XV4vUhnDer/lvvlqM/arB5bXQN5K2/3oinyCRyx8T2CQ==}
 
-  match-sorter@8.3.3:
-    resolution: {integrity: sha512-WyGlAcxgXQQq6fOSWQ+ynMUj+nnAMLa5wowNhNcv3761pzccMW9j3xAmlN781eXfPaWXqhzDjXmk5dEYS2dzBA==}
+  match-sorter@8.4.0:
+    resolution: {integrity: sha512-J2IUQRilMMT/+rbVAMQkfONxSEwVudu/ipNI1uQMM35aZA9LlHI7xL8v9oj1MufS1mw5laddnPsnP0pSDbLJWQ==}
 
   math-intrinsics@1.1.0:
     resolution: {integrity: sha512-/IXtbwEk5HTPyEwyKX6hGkYXxM9nbj64B+ilVJnC/R6B0pH5G4V3b0pVbL7DBj4tkhBAppbQUlf6F6Xl9LHu1g==}
@@ -5214,8 +5214,8 @@ packages:
   solid-js@1.9.21:
     resolution: {integrity: sha512-KN9H1aPHJHJG3si1y1PUJVohSellzJ2U2ls7HyfaRgYhBuVcXt7djyrLrEShDERfF1V0KfRvNa/QoMowawQbVQ==}
 
-  solid-js@2.0.5:
-    resolution: {integrity: sha512-NCckQA6aM+SJQqRJr8Cnb6l7xqKrwW1srq6Ebz09LH7cOFlj8lUxY9UmrnMjjzlPW2Ylq+hyyp+0f2hHyfN8lA==}
+  solid-js@2.0.6:
+    resolution: {integrity: sha512-DhF2/EuNONgW5WLzfqnNC6mdCD5ubSjBZjnj1SW5/8U+B+pPRL6jg6pv82uJHRjtyOT05otgF1vzai9SHk6Lxg==}
     engines: {node: '>=22.12.0'}
 
   solid-presence@0.2.0:
@@ -8056,14 +8056,14 @@ snapshots:
     dependencies:
       solid-js: 1.9.21
 
-  '@solidjs/signals@2.0.5': {}
+  '@solidjs/signals@2.0.6': {}
 
-  '@solidjs/web@2.0.5(solid-js@2.0.5)':
+  '@solidjs/web@2.0.6(solid-js@2.0.6)':
     dependencies:
       csstype: 3.2.4
       seroval: 1.9.4
       seroval-plugins: 1.9.1(seroval@1.9.4)
-      solid-js: 2.0.5
+      solid-js: 2.0.6
 
   '@svgt/core@0.2.0': {}
 
@@ -8223,11 +8223,11 @@ snapshots:
 
   '@tanstack/devtools-ui@0.8.0(csstype@3.2.4)':
     dependencies:
-      '@solidjs/web': 2.0.5(solid-js@2.0.5)
+      '@solidjs/web': 2.0.6(solid-js@2.0.6)
       clsx: 2.1.1
       dayjs: 1.11.23
       goober: 2.2.0(csstype@3.2.4)
-      solid-js: 2.0.5
+      solid-js: 2.0.6
     transitivePeerDependencies:
       - csstype
 
@@ -8237,12 +8237,12 @@ snapshots:
       react: 19.3.1
       solid-js: 1.9.21
 
-  '@tanstack/devtools-utils@0.8.0(@solidjs/web@2.0.5(solid-js@2.0.5))(@types/react@19.3.0)(react@19.3.1)(solid-js@2.0.5)':
+  '@tanstack/devtools-utils@0.8.0(@solidjs/web@2.0.6(solid-js@2.0.6))(@types/react@19.3.0)(react@19.3.1)(solid-js@2.0.6)':
     optionalDependencies:
-      '@solidjs/web': 2.0.5(solid-js@2.0.5)
+      '@solidjs/web': 2.0.6(solid-js@2.0.6)
       '@types/react': 19.3.0
       react: 19.3.1
-      solid-js: 2.0.5
+      solid-js: 2.0.6
 
   '@tanstack/devtools-vite@0.8.8(@emnapi/core@1.11.3)(@emnapi/runtime@1.11.3)(vite@7.3.2(lightningcss@1.33.0)(terser@5.51.2))':
     dependencies:
@@ -8280,16 +8280,16 @@ snapshots:
       - supports-color
       - tsrs
 
-  '@tanstack/hotkeys-devtools@1.15.1(@tanstack/hotkeys@1.0.1)(@types/react@19.3.0)(csstype@3.2.4)(react@19.3.1)':
+  '@tanstack/hotkeys-devtools@1.15.2(@tanstack/hotkeys@1.1.0)(@types/react@19.3.0)(csstype@3.2.4)(react@19.3.1)':
     dependencies:
-      '@solidjs/web': 2.0.5(solid-js@2.0.5)
+      '@solidjs/web': 2.0.6(solid-js@2.0.6)
       '@tanstack/devtools-ui': 0.8.0(csstype@3.2.4)
-      '@tanstack/devtools-utils': 0.8.0(@solidjs/web@2.0.5(solid-js@2.0.5))(@types/react@19.3.0)(react@19.3.1)(solid-js@2.0.5)
-      '@tanstack/hotkeys': 1.0.1
+      '@tanstack/devtools-utils': 0.8.0(@solidjs/web@2.0.6(solid-js@2.0.6))(@types/react@19.3.0)(react@19.3.1)(solid-js@2.0.6)
+      '@tanstack/hotkeys': 1.1.0
       clsx: 2.1.1
       goober: 2.2.0(csstype@3.2.4)
-      match-sorter: 8.3.3
-      solid-js: 2.0.5
+      match-sorter: 8.4.0
+      solid-js: 2.0.6
     transitivePeerDependencies:
       - '@angular/core'
       - '@types/react'
@@ -8299,7 +8299,7 @@ snapshots:
       - svelte
       - vue
 
-  '@tanstack/hotkeys@1.0.1': {}
+  '@tanstack/hotkeys@1.1.0': {}
 
   '@tanstack/match-sorter-utils@9.2.6':
     dependencies:
@@ -8356,10 +8356,10 @@ snapshots:
       - csstype
       - utf-8-validate
 
-  '@tanstack/react-hotkeys-devtools@1.0.1(@solidjs/web@2.0.5(solid-js@2.0.5))(@tanstack/hotkeys@1.0.1)(@tanstack/react-devtools@0.10.17(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(csstype@3.2.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(csstype@3.2.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@tanstack/react-hotkeys-devtools@1.0.2(@solidjs/web@2.0.6(solid-js@2.0.6))(@tanstack/hotkeys@1.1.0)(@tanstack/react-devtools@0.10.17(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(csstype@3.2.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(csstype@3.2.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
-      '@tanstack/devtools-utils': 0.8.0(@solidjs/web@2.0.5(solid-js@2.0.5))(@types/react@19.3.0)(react@19.3.1)(solid-js@2.0.5)
-      '@tanstack/hotkeys-devtools': 1.15.1(@tanstack/hotkeys@1.0.1)(@types/react@19.3.0)(csstype@3.2.4)(react@19.3.1)
+      '@tanstack/devtools-utils': 0.8.0(@solidjs/web@2.0.6(solid-js@2.0.6))(@types/react@19.3.0)(react@19.3.1)(solid-js@2.0.6)
+      '@tanstack/hotkeys-devtools': 1.15.2(@tanstack/hotkeys@1.1.0)(@types/react@19.3.0)(csstype@3.2.4)(react@19.3.1)
       '@types/react': 19.3.0
       '@types/react-dom': 19.3.0(@types/react@19.3.0)
       react: 19.3.1
@@ -8376,9 +8376,9 @@ snapshots:
       - svelte
       - vue
 
-  '@tanstack/react-hotkeys@1.0.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@tanstack/react-hotkeys@1.1.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
-      '@tanstack/hotkeys': 1.0.1
+      '@tanstack/hotkeys': 1.1.0
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
 
@@ -10362,7 +10362,7 @@ snapshots:
     dependencies:
       '@jridgewell/sourcemap-codec': 1.6.0
 
-  match-sorter@8.3.3:
+  match-sorter@8.4.0:
     dependencies:
       '@babel/runtime': 7.29.20
       remove-accents: 0.5.0
@@ -11062,9 +11062,9 @@ snapshots:
       seroval: 1.6.12
       seroval-plugins: 1.6.12(seroval@1.6.12)
 
-  solid-js@2.0.5:
+  solid-js@2.0.6:
     dependencies:
-      '@solidjs/signals': 2.0.5
+      '@solidjs/signals': 2.0.6
       seroval: 1.9.4
       seroval-plugins: 1.9.1(seroval@1.9.4)
 
@@ -11405,9 +11405,9 @@ snapshots:
       '@types/unist': 3.0.3
       vfile-message: 4.0.4
 
-  virtua@0.56.1(@solidjs/web@2.0.5(solid-js@2.0.5))(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
+  virtua@0.56.1(@solidjs/web@2.0.6(solid-js@2.0.6))(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
     optionalDependencies:
-      '@solidjs/web': 2.0.5(solid-js@2.0.5)
+      '@solidjs/web': 2.0.6(solid-js@2.0.6)
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
 

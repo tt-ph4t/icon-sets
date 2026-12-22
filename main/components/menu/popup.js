@@ -11,9 +11,10 @@ import React from 'react'
 
 import {component} from '../../hocs'
 import {useState} from '../../hooks/use-state'
-import {hasValues} from '../../misc'
+import {hasValues, isSyncFunction} from '../../misc'
 import {THEME} from '../../misc/constants'
 import {getId} from '../../misc/get-id'
+import {Popover} from '../popover'
 import {Slot} from '../slot'
 import {ContextSlot, isGroupLabel} from './misc'
 
@@ -133,7 +134,7 @@ const popup = menu => (
             />
           )
 
-        const {menu, separator, wrapper, ...ItemProps} = a
+        const {menu, popover, separator, wrapper, ...ItemProps} = a
         const item = <Item {...ItemProps} />
 
         return (
@@ -153,7 +154,15 @@ const popup = menu => (
                     selector='ItemProps'
                   />
                 ),
-                wrapper
+                wrapper: isSyncFunction(popover)
+                  ? children => (
+                      <Popover.Primitive
+                        content={popover}
+                        render={children}
+                        side='right'
+                      />
+                    )
+                  : wrapper
               })
             )}
           </React.Fragment>
