@@ -2,6 +2,7 @@ import {useAsyncBatcher} from '@tanstack/react-pacer'
 import {useQuery, useQueryClient} from '@tanstack/react-query'
 import {useSetState} from 'ahooks'
 import {last, mapValues, pick, sumBy} from 'es-toolkit'
+import {map, pipe} from 'es-toolkit/fp'
 
 import {Menu} from '../../components/menu'
 import {ToolbarButton} from '../../components/toolbar-button'
@@ -15,7 +16,7 @@ import {pluralize} from '../../misc/pluralize'
 import dataVersion from './data-version'
 
 const queryClientMenu = {
-  Prefetch: 'query',
+  query: 'Prefetch',
   ...QUERY_CLIENT_MENU
 }
 
@@ -31,44 +32,54 @@ export default component(() => {
     if (confirm()) await last(items)()
   })
 
-  const _queryClient = useCallback(async (method, iconSet) => {
+  const queryClientSync = useCallback((method, iconSet) => {
     if (hasValues(iconSet))
-      await Promise.all(
-        iconSet.icons.map(async icon => {
+      pipe(
+        iconSet.icons,
+        map(async icon => {
           await queryClient[method](
             getQueryOptions.icon(iconSet.prefix, icon, {
               exact: true,
               gcTime: 0
             })
           )
-        })
+        }),
+        Promise.all
       )
   })
 
   useQuery({
     ...DEFAULT_QUERY_OPTIONS,
-    select: async ({[state.iconSetPrefix]: iconSet}) => {
-      if (hasValues(state)) await _queryClient(state.queryClientMethod, iconSet)
+    select: ({[state.iconSetPrefix]: iconSet}) => {
+      if (hasValues(state)) queryClientSync(state.queryClientMethod, iconSet)
     }
   })
 
   const iconSetMenuQuery = useIconSetMenuQuery(iconSet => ({
     menu: [
+      pluralize(iconSet.icons, 'icon'),
+      {
+        separator: true
+      },
       {
         label: 'Download'
       },
       'Query',
-      ...Object.entries(queryClientMenu).map(([a, b]) => ({
-        label: a,
-        onClick: async () => {
-          await asyncBatcher.addItem(() => {
-            setState({
-              iconSetPrefix: iconSet.prefix,
-              queryClientMethod: b
+      ...pipe(
+        queryClientMenu,
+        Object.entries,
+        map(([a, b]) => ({
+          label: b,
+          onClick: async () => {
+            await asyncBatcher.addItem(() => {
+              setState({
+                iconSetPrefix: iconSet.prefix,
+                queryClientMethod: a
+              })
             })
-          })
-        }
-      }))
+          }
+        }))
+      )
     ]
   }))
 
@@ -91,16 +102,20 @@ export default component(() => {
                 label: 'Download'
               },
               'Query',
-              ...Object.entries(queryClientMenu).map(([a, b]) => ({
-                label: a,
-                onClick: async () => {
-                  await asyncBatcher.addItem(() => {
-                    mapValues(iconSets, async iconSet => {
-                      await _queryClient(b, iconSet)
+              ...pipe(
+                queryClientMenu,
+                Object.entries,
+                map(([a, b]) => ({
+                  label: b,
+                  onClick: async () => {
+                    await asyncBatcher.addItem(() => {
+                      mapValues(iconSets, iconSet => {
+                        queryClientSync(a, iconSet)
+                      })
                     })
-                  })
-                }
-              }))
+                  }
+                }))
+              )
             ],
             onClick: () => {
               prompt(pluralize(iconSets, 'icon set'), iconCountLabel)

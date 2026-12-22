@@ -1,6 +1,6 @@
 import {queryOptions} from '@tanstack/react-query'
 import {isEqual} from '@ver0/deep-equal'
-import {noop, toMerged} from 'es-toolkit'
+import {noop} from 'es-toolkit'
 import {castArray} from 'es-toolkit/compat'
 
 import {DATABASE_URL} from './constants'
@@ -17,27 +17,25 @@ export const getQueryOptions = Object.assign(
     url = new URL(url)
 
     return queryOptions(
-      toMerged(
-        // eslint-disable-next-line @tanstack/query/exhaustive-deps
-        {
-          gcTime: 60_000,
-          networkMode: 'offlineFirst',
-          queryFn: async query =>
-            await fetch(url, {
-              delay,
-              signal: query.signal,
-              timeout
-            }),
-          queryKey: castArray(queryKey ?? url.href),
-          refetchOnReconnect: false,
-          refetchOnWindowFocus: false,
-          retry: false,
-          select: noop,
-          staleTime: Infinity,
-          structuralSharing
-        },
-        options
-      )
+      // eslint-disable-next-line @tanstack/query/exhaustive-deps
+      {
+        gcTime: 60_000,
+        networkMode: 'offlineFirst',
+        queryFn: async query =>
+          await fetch(url, {
+            delay,
+            signal: query.signal,
+            timeout
+          }),
+        queryKey: castArray(queryKey ?? url.href),
+        refetchOnReconnect: false,
+        refetchOnWindowFocus: false,
+        retry: false,
+        select: noop,
+        staleTime: Infinity,
+        structuralSharing,
+        ...options
+      }
     )
   },
   {

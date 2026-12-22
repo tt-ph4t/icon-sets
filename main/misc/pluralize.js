@@ -1,5 +1,6 @@
 import {isBigint} from '@sindresorhus/is'
-import {identity, size} from 'es-toolkit/compat'
+import {identity} from 'es-toolkit'
+import {size} from 'es-toolkit/compat'
 import irregularPlurals from 'irregular-plurals'
 import is_number from 'is-number'
 import pluralizeEsm from 'pluralize-esm'

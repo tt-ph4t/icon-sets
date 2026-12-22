@@ -1,5 +1,6 @@
 import {Button as ButtonPrimitive} from '@base-ui/react'
 import {useQueryClient} from '@tanstack/react-query'
+import {map, pipe} from 'es-toolkit/fp'
 import {getErrorMessage} from 'react-error-boundary'
 
 import {component} from '../../../hocs'
@@ -32,15 +33,19 @@ export default Component =>
 
       const menu = useMemo(
         () =>
-          Object.entries(QUERY_CLIENT_MENU).map(([a, b]) => ({
-            label: a,
-            onClick: async () => {
-              await queryClient[b]({
-                exact: true,
-                queryKey: [iconId]
-              })
-            }
-          })),
+          pipe(
+            QUERY_CLIENT_MENU,
+            Object.entries,
+            map(([a, b]) => ({
+              label: b,
+              onClick: async () => {
+                await queryClient[a]({
+                  exact: true,
+                  queryKey: [iconId]
+                })
+              }
+            }))
+          ),
         [iconId]
       )
 

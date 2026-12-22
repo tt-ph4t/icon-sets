@@ -13,15 +13,11 @@ export const Slot = Object.assign(
   {
     render: value => {
       if (isPlainObject(value)) {
-        const {context, options, wrapper = identity, ...props} = value
+        const {context, wrapper = identity, ...props} = value
 
         return renderSlot({
           context: {
             context
-          },
-          options: {
-            // passContextToDefault: true,
-            ...options
           },
           wrapper,
           ...props,

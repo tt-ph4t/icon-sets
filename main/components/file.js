@@ -164,25 +164,10 @@ const Theme = Object.assign(
   }
 )
 
-const StyledPierreFile = component(props => {
+export const File = component(({contents, name, ...props}) => {
   const theme = useTheme()
   const {theme: _theme} = useStore().useSelectValue('theme')
 
-  return (
-    <Slot style={style}>
-      <PierreFile
-        options={{
-          disableFileHeader: true,
-          theme: _theme,
-          themeType: theme.current
-        }}
-        {...props}
-      />
-    </Slot>
-  )
-})
-
-export const File = component(({contents, name, ...props}) => {
   const blob = useMemo(
     () =>
       pipe(
@@ -202,13 +187,20 @@ export const File = component(({contents, name, ...props}) => {
         position: 'relative',
         width: 'fit-content'
       }}>
-      <StyledPierreFile
-        file={{
-          contents,
-          name,
-          ...props
-        }}
-      />
+      <Slot style={style}>
+        <PierreFile
+          file={{
+            contents,
+            name,
+            ...props
+          }}
+          options={{
+            disableFileHeader: true,
+            theme: _theme,
+            themeType: theme.current
+          }}
+        />
+      </Slot>
       <div
         style={{
           display: 'flex',

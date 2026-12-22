@@ -1,6 +1,6 @@
 import {decode} from '@msgpack/msgpack'
 import {safeDestr} from 'destr'
-import {delay, toMerged} from 'es-toolkit'
+import {delay} from 'es-toolkit'
 import {ofetch} from 'ofetch'
 
 import {DELAY_MS, EMPTY} from './constants'
@@ -13,13 +13,11 @@ export const fetch = async (
 
   url = new URL(url)
 
-  options = toMerged(
-    {
-      retry: false,
-      timeout: 60_000
-    },
-    options
-  )
+  options = {
+    retry: false,
+    timeout: 60_000,
+    ...options
+  }
 
   return url.pathname.endsWith('.msgpack')
     ? decode(

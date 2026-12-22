@@ -29,13 +29,13 @@ export const QUERY_CLIENT = {
 }
 
 export const QUERY_CLIENT_MENU = deepFreeze({
-  Refetch: 'refetchQueries',
+  refetchQueries: 'Refetch',
   // eslint-disable-next-line perfectionist/sort-objects
-  Invalidate: 'invalidateQueries',
-  Reset: 'resetQueries',
+  invalidateQueries: 'Invalidate',
+  resetQueries: 'Reset',
   // eslint-disable-next-line perfectionist/sort-objects
-  Cancel: 'cancelQueries',
-  Remove: 'removeQueries'
+  cancelQueries: 'Cancel',
+  removeQueries: 'Remove'
 })
 
 export const EMPTY = deepFreeze({
