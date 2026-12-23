@@ -21,26 +21,14 @@ const useStore = withImmerAtom({
 
 const cycled = new Cycled(useStore.initial.ids)
 
-export const useTheme = () => {
-  const state = useStore().useValue()
-  const isDark = state.id.includes('dark')
-
-  return {
-    ...state,
-    current: isDark ? 'dark' : 'light',
-    cycled,
-    isDark
-  }
-}
-
-export const VscodeDevToolbar = component(props => {
+const DevToolbar = component(props => {
   const ref = useRef()
   const selectorElementRef = useRef()
   const store = useStore()
-  const theme = store.useSelectValue('ids')
+  const {ids} = store.useSelectValue('ids')
 
   useOnceEffect(() => {
-    if (isEqual(theme.ids, useStore.initial.ids)) {
+    if (isEqual(ids, useStore.initial.ids)) {
       const selectorElement = ref.current.shadowRoot
         .querySelector('vscode-theme-selector')
         .shadowRoot.querySelector('#theme-selector')
@@ -52,7 +40,17 @@ export const VscodeDevToolbar = component(props => {
         map(option => ({
           label: option.textContent,
           value: option.value
-        }))
+        })),
+        () => [
+          {
+            label: 'Light',
+            value: 'light-v2'
+          },
+          {
+            label: 'Dark',
+            value: 'dark-v2'
+          }
+        ]
       )
 
       cycled.push(...ids)
@@ -74,7 +72,7 @@ export const VscodeDevToolbar = component(props => {
   useEventListener(
     changeEvent.type,
     () => {
-      cycled.index = theme.ids.findIndex(
+      cycled.index = ids.findIndex(
         id => id.value === selectorElementRef.current.value
       )
 
@@ -93,3 +91,27 @@ export const VscodeDevToolbar = component(props => {
     </Slot>
   )
 })
+
+export const useTheme = () => {
+  const state = useStore().useValue()
+  const isDark = state.id.includes('dark')
+
+  return {
+    ...state,
+    colorMode: isDark ? 'dark' : 'light',
+    cycled,
+    isDark
+  }
+}
+
+export const withThemeProvider = Component =>
+  component(props => (
+    <>
+      <Component {...props} />
+      <DevToolbar
+        style={{
+          display: 'none'
+        }}
+      />
+    </>
+  ))

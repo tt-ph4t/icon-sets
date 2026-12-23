@@ -60,13 +60,13 @@ const Theme = Object.assign(
     return (
       <Menu
         data={pipe(
-          Theme.ids[theme.current],
+          Theme.ids[theme.colorMode],
           map(a => ({
-            checked: a === _theme[theme.current],
+            checked: a === _theme[theme.colorMode],
             label: THEME_DISPLAY_NAMES[a] ?? capitalCase(a),
             onClick: () => {
               store.set(({draft}) => {
-                draft.theme[theme.current] = a
+                draft.theme[theme.colorMode] = a
               })
             }
           })),
@@ -197,7 +197,7 @@ export const File = component(({contents, name, ...props}) => {
           options={{
             disableFileHeader: true,
             theme: _theme,
-            themeType: theme.current
+            themeType: theme.colorMode
           }}
         />
       </Slot>

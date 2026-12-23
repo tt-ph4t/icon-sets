@@ -3,6 +3,7 @@ import {PacerProvider} from '@tanstack/react-pacer'
 import {QueryClientProvider} from '@tanstack/react-query'
 import {mapValues} from 'es-toolkit'
 
+import {withThemeProvider} from '../components/theme'
 import {component} from '../hocs'
 import {DELAY_MS, EMPTY, QUERY_CLIENT} from '../misc/constants'
 
@@ -28,12 +29,14 @@ const PacerProviderProps = {
 }
 
 export default Component =>
-  component(props => (
-    <PacerProvider {...PacerProviderProps}>
-      <QueryClientProvider client={QUERY_CLIENT.GLOBAL}>
-        <HotkeysProvider>
-          <Component {...props} />
-        </HotkeysProvider>
-      </QueryClientProvider>
-    </PacerProvider>
-  ))
+  withThemeProvider(
+    component(props => (
+      <PacerProvider {...PacerProviderProps}>
+        <QueryClientProvider client={QUERY_CLIENT.GLOBAL}>
+          <HotkeysProvider>
+            <Component {...props} />
+          </HotkeysProvider>
+        </QueryClientProvider>
+      </PacerProvider>
+    ))
+  )

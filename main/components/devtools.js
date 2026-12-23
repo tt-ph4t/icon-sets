@@ -8,7 +8,6 @@ import {component} from '../hocs'
 import {useSettings} from '../hooks/use-settings'
 import {QUERY_CLIENT, THEME} from '../misc/constants'
 import {Slot} from './slot'
-import {VscodeDevToolbar} from './theme'
 import {ToolbarButton} from './toolbar-button'
 
 const TanStackDevtoolsProps = {
@@ -36,24 +35,15 @@ export const Devtools = Object.assign(
     const {isDev} = useSettings().useSelectValue('isDev')
 
     return (
-      <>
-        <VscodeDevToolbar
-          style={{
-            bottom: 'calc(var(--spacing) * 18)',
-            display: isDev ? 'block' : 'none',
-            right: 'calc(var(--spacing) * 4)'
+      isDev && (
+        <TanStackDevtools
+          config={{
+            theme: THEME.DEFAULT_COLOR_SCHEME,
+            triggerMode: 'fixed'
           }}
+          {...TanStackDevtoolsProps}
         />
-        {isDev && (
-          <TanStackDevtools
-            config={{
-              theme: THEME.DEFAULT_COLOR_SCHEME,
-              triggerMode: 'fixed'
-            }}
-            {...TanStackDevtoolsProps}
-          />
-        )}
-      </>
+      )
     )
   }),
   {

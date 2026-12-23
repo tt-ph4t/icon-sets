@@ -17,7 +17,7 @@ import {useRemount} from '../hooks/use-remount'
 import {THEME} from '../misc/constants'
 import Context from './context'
 import Layout from './layout'
-import Toolbar from './toolbar'
+import toolbar from './toolbar'
 import withProviders from './with-providers'
 import withQueryBoundary from './with-query-boundary'
 
@@ -79,9 +79,7 @@ export default withProviders(
                     position: 'absolute'
                   }}>
                   <VscodeFormGroup variant='settings-group'>
-                    <VscodeFormHelper>
-                      <Toolbar />
-                    </VscodeFormHelper>
+                    <VscodeFormHelper>{toolbar}</VscodeFormHelper>
                   </VscodeFormGroup>
                 </VscodeFormContainer>
               </root.div>

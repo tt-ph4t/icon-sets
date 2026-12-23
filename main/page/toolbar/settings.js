@@ -1,6 +1,5 @@
 import {useHotkey} from '@tanstack/react-hotkeys'
 import {isEqual} from '@ver0/deep-equal'
-import {castArray} from 'es-toolkit/compat'
 import {map, pipe} from 'es-toolkit/fp'
 
 import {Kbd} from '../../components/kbd'
@@ -69,13 +68,13 @@ const useFontMenu = () => {
   ]
 }
 
-export default component(({menu, ...props}) => {
+export default component(props => {
   const themeMenu = useThemeMenu()
   const fontMenu = useFontMenu()
 
   return (
     <Menu
-      data={pipe(menu, castArray, a => [...themeMenu, ...fontMenu, ...a])}
+      data={[...themeMenu, ...fontMenu]}
       render={<ToolbarButton icon='settings' {...props} />}
     />
   )

@@ -2,7 +2,6 @@ import {useHeldKeys} from '@tanstack/react-hotkeys'
 import {useIsFetching, useQueryClient} from '@tanstack/react-query'
 import {VscodeToolbarContainer} from '@vscode-elements/react-elements'
 import {useNetwork} from 'ahooks'
-import {castArray} from 'es-toolkit/compat'
 
 import {Devtools} from '../../components/devtools'
 import {IconGrid} from '../../components/icon-grid'
@@ -57,7 +56,7 @@ const PageRemount = component(props => {
   )
 })
 
-export default component(({menu}) => (
+export default (
   <>
     <div
       style={{
@@ -71,7 +70,7 @@ export default component(({menu}) => (
       <FailedQueries />
       <Fps />
       <VscodeToolbarContainer>
-        <Settings menu={castArray(menu)} />
+        <Settings />
         <Layout.SidebarRightToggle />
         <Devtools.Toggle />
         <IconGrid.Search>
@@ -84,4 +83,4 @@ export default component(({menu}) => (
     <Font.Sync />
     <PrefetchIcons />
   </>
-))
+)

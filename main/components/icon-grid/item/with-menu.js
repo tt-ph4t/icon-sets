@@ -212,94 +212,7 @@ export default Component =>
                         <File contents={b.data} name={b.fileName} />
                       )
                     }))
-                  ),
-                  true,
-                  {
-                    label: 'Iconify API',
-                    popover: () => (
-                      <File
-                        contents={pipe(
-                          {
-                            CSS: () => {
-                              const url = new URL(
-                                `${ICONIFY_API_URLS[0]}/${iconSetQuery.data.prefix}.css?icons=${iconQuery.data.name}`
-                              )
-
-                              url.searchParams.set(
-                                'color',
-                                globalIconCustomisations.color
-                              )
-
-                              return url
-                            },
-                            JSON: () => {
-                              const url = new URL(
-                                `${ICONIFY_API_URLS[0]}/${iconSetQuery.data.prefix}.json?icons=${iconQuery.data.name}`
-                              )
-
-                              url.searchParams.set('pretty', true)
-
-                              return url
-                            },
-                            SVG: () => {
-                              const url = new URL(
-                                `${ICONIFY_API_URLS[0]}/${iconSetQuery.data.prefix}/${iconQuery.data.name}.svg`
-                              )
-
-                              url.searchParams.set(
-                                'color',
-                                globalIconCustomisations.color
-                              )
-
-                              mapValues(iconSize, (a, b) => {
-                                url.searchParams.set(b, a)
-                              })
-
-                              url.searchParams.set(
-                                'flip',
-                                pipe(
-                                  iconCustomisations,
-                                  pipe(flipDirections, Object.keys, pick),
-                                  Object.entries,
-                                  map(([a, b]) => b && flipDirections[a]),
-                                  compact(),
-                                  String,
-                                  a => a.toLowerCase()
-                                )
-                              )
-
-                              url.searchParams.set(
-                                'rotate',
-                                iconCustomisations.rotate
-                              )
-
-                              url.searchParams.set('box', true)
-
-                              return url
-                            }
-                          },
-                          Object.entries,
-                          map(
-                            ([a, b]) =>
-                              `# ${a}\n${pipe(
-                                ICONIFY_API_URLS,
-                                map(a => {
-                                  const url = b()
-
-                                  url.hostname = new URL(a).hostname
-
-                                  return url
-                                }),
-                                join('\n')
-                              )}`
-                          ),
-                          join('\n\n'),
-                          a => `# https://iconify.design/docs/api\n\n${a}`
-                        )}
-                        name='.md'
-                      />
-                    )
-                  }
+                  )
                 ]
               },
               {
@@ -524,6 +437,89 @@ export default Component =>
           {
             description: context.index + 1,
             label: 'Order'
+          },
+          {
+            label: 'Iconify API',
+            popover: () => (
+              <File
+                contents={pipe(
+                  {
+                    CSS: () => {
+                      const url = new URL(
+                        `${ICONIFY_API_URLS[0]}/${iconSetQuery.data.prefix}.css?icons=${iconQuery.data.name}`
+                      )
+
+                      url.searchParams.set(
+                        'color',
+                        globalIconCustomisations.color
+                      )
+
+                      return url
+                    },
+                    JSON: () => {
+                      const url = new URL(
+                        `${ICONIFY_API_URLS[0]}/${iconSetQuery.data.prefix}.json?icons=${iconQuery.data.name}`
+                      )
+
+                      url.searchParams.set('pretty', true)
+
+                      return url
+                    },
+                    SVG: () => {
+                      const url = new URL(
+                        `${ICONIFY_API_URLS[0]}/${iconSetQuery.data.prefix}/${iconQuery.data.name}.svg`
+                      )
+
+                      url.searchParams.set(
+                        'color',
+                        globalIconCustomisations.color
+                      )
+
+                      mapValues(iconSize, (a, b) => {
+                        url.searchParams.set(b, a)
+                      })
+
+                      url.searchParams.set(
+                        'flip',
+                        pipe(
+                          iconCustomisations,
+                          pipe(flipDirections, Object.keys, pick),
+                          Object.entries,
+                          map(([a, b]) => b && flipDirections[a]),
+                          compact(),
+                          String,
+                          a => a.toLowerCase()
+                        )
+                      )
+
+                      url.searchParams.set('rotate', iconCustomisations.rotate)
+
+                      url.searchParams.set('box', true)
+
+                      return url
+                    }
+                  },
+                  Object.entries,
+                  map(
+                    ([a, b]) =>
+                      `# ${a}\n${pipe(
+                        ICONIFY_API_URLS,
+                        map(a => {
+                          const url = b()
+
+                          url.hostname = new URL(a).hostname
+
+                          return url
+                        }),
+                        join('\n')
+                      )}`
+                  ),
+                  join('\n\n'),
+                  a => `# https://iconify.design/docs/api\n\n${a}`
+                )}
+                name='.md'
+              />
+            )
           }
         ]}
         render={
