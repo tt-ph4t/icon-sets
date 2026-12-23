@@ -169,9 +169,7 @@ export const IconGrid = Object.assign(
                                 )
                               }
                             },
-                            {
-                              separator: true
-                            },
+                            true,
                             {
                               description: prettyBytes(0),
                               label: 'Download'

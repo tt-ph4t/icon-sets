@@ -110,9 +110,7 @@ export default component(({context, prefix}) => {
                 })
               }
             },
-            {
-              separator: true
-            },
+            true,
             {
               label: pluralize(query.data.categories, 'category'),
               menu: Object.keys(query.data.categories).map(category => {

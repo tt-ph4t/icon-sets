@@ -6,7 +6,7 @@ import {
   VscodeIcon
 } from '@vscode-elements/react-elements'
 import {useControllableValue} from 'ahooks'
-import {omit, pipe} from 'es-toolkit/fp'
+import {filter, map, omit, pipe} from 'es-toolkit/fp'
 import React from 'react'
 
 import {component} from '../../hocs'
@@ -16,7 +16,7 @@ import {THEME} from '../../misc/constants'
 import {getId} from '../../misc/get-id'
 import {Popover} from '../popover'
 import {Slot} from '../slot'
-import {ContextSlot, isGroupLabel} from './misc'
+import {ContextSlot, isGroupLabel, isSeparator} from './misc'
 
 const popupRender = <VscodeFormContainer style={THEME.CARD_STYLE} />
 
@@ -123,51 +123,62 @@ const Item = Object.assign(
 const popup = menu => (
   <MenuPrimitive.Popup render={popupRender}>
     <MenuPrimitive.Group render={groupRender}>
-      {menu.map(a => {
-        if (isGroupLabel(a))
+      {pipe(
+        menu,
+        map(a => {
+          if (isGroupLabel(a))
+            return (
+              <MenuPrimitive.GroupLabel
+                key={a}
+                render={
+                  <VscodeContextMenuItem disabled label={a} selected={false} />
+                }
+              />
+            )
+
+          if (isSeparator(a)) {
+            if (a) return Item.Separator
+
+            return
+          }
+
+          const {menu, popover, wrapper, ...ItemProps} = a
+          const item = <Item {...ItemProps} />
+
           return (
-            <MenuPrimitive.GroupLabel
-              key={a}
-              render={
-                <VscodeContextMenuItem disabled label={a} selected={false} />
-              }
-            />
+            <React.Fragment key={pipe(a, omit(['menu']), getId)}>
+              {hasValues(menu) ? (
+                <ContextSlot
+                  as={Item.Submenu}
+                  render={item}
+                  selector='ItemProps'>
+                  {popup(menu)}
+                </ContextSlot>
+              ) : (
+                Slot.render({
+                  bespoke: (
+                    <ContextSlot
+                      as={MenuPrimitive.Item}
+                      render={item}
+                      selector='ItemProps'
+                    />
+                  ),
+                  wrapper: isSyncFunction(popover)
+                    ? children => (
+                        <Popover.Primitive
+                          content={popover}
+                          render={children}
+                          side='right'
+                        />
+                      )
+                    : wrapper
+                })
+              )}
+            </React.Fragment>
           )
-
-        const {menu, popover, separator, wrapper, ...ItemProps} = a
-        const item = <Item {...ItemProps} />
-
-        return (
-          <React.Fragment key={pipe(a, omit(['menu']), getId)}>
-            {hasValues(menu) ? (
-              <ContextSlot as={Item.Submenu} render={item} selector='ItemProps'>
-                {popup(menu)}
-              </ContextSlot>
-            ) : separator ? (
-              Item.Separator
-            ) : (
-              Slot.render({
-                bespoke: (
-                  <ContextSlot
-                    as={MenuPrimitive.Item}
-                    render={item}
-                    selector='ItemProps'
-                  />
-                ),
-                wrapper: isSyncFunction(popover)
-                  ? children => (
-                      <Popover.Primitive
-                        content={popover}
-                        render={children}
-                        side='right'
-                      />
-                    )
-                  : wrapper
-              })
-            )}
-          </React.Fragment>
-        )
-      })}
+        }),
+        filter(React.isValidElement)
+      )}
     </MenuPrimitive.Group>
   </MenuPrimitive.Popup>
 )

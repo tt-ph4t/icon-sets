@@ -7,25 +7,27 @@ import {component} from '../../hocs'
 import {useMemo} from '../../hooks/use-memo'
 import {hasValues} from '../../misc'
 import {EMPTY} from '../../misc/constants'
-import {Context, ContextSlot, isGroupLabel} from './misc'
+import {Context, ContextSlot, isGroupLabel, isSeparator} from './misc'
 import popup from './popup'
 
 const normalizeData = data =>
   pipe(
     data,
     castArray,
-    filter(value => isPlainObject(value) || isGroupLabel(value)),
+    filter(a => isPlainObject(a) || isGroupLabel(a) || isSeparator(a)),
     map(value => {
-      if (isGroupLabel(value)) return value
+      if (isPlainObject(value)) {
+        const {menu, ...data} = value
 
-      const {menu, ...data} = value
+        if (isFalsy(data.selected)) delete data.selected // ?
 
-      if (isFalsy(data.selected)) delete data.selected
-
-      return {
-        menu: normalizeData(menu),
-        ...data
+        return {
+          menu: normalizeData(menu),
+          ...data
+        }
       }
+
+      return value
     })
   )
 

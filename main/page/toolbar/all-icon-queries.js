@@ -58,9 +58,7 @@ export default component(() => {
   const iconSetMenuQuery = useIconSetMenuQuery(iconSet => ({
     menu: [
       pluralize(iconSet.icons, 'icon'),
-      {
-        separator: true
-      },
+      true,
       {
         label: 'Download'
       },
@@ -121,9 +119,7 @@ export default component(() => {
               prompt(pluralize(iconSets, 'icon set'), iconCountLabel)
             }
           },
-          {
-            separator: true
-          },
+          true,
           ...iconSetMenuQuery.data
         ]
       }

@@ -213,9 +213,7 @@ export default Component =>
                       )
                     }))
                   ),
-                  {
-                    separator: true
-                  },
+                  true,
                   {
                     label: 'Iconify API',
                     popover: () => (
@@ -370,9 +368,7 @@ export default Component =>
               ...menu
             ]
           },
-          {
-            separator: true
-          },
+          true,
           'Info',
           {
             description: iconSetQuery.data.name,

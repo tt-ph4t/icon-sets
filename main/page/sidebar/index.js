@@ -64,9 +64,7 @@ const CachedIcons = component(() => {
             label: 'Update',
             onClick: update
           },
-          {
-            separator: true
-          },
+          true,
           ...['purgeStale', 'pop', 'clear'].map(a => ({
             label: sentenceCase(a),
             onClick: () => {

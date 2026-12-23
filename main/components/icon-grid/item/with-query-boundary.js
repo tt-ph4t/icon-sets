@@ -79,16 +79,7 @@ export default Component =>
 
       return (
         <Context iconId={iconId} index={index}>
-          <Component
-            menu={[
-              'Query',
-              ...menu,
-              {
-                separator: true
-              },
-              remount.menu
-            ]}
-          />
+          <Component menu={['Query', ...menu, true, remount.menu]} />
         </Context>
       )
     })
