@@ -108,7 +108,9 @@ export const isReactKey = (value, allowNullish = true) =>
 
 export const numbers = (value, {limit = Infinity, splitter} = EMPTY.OBJECT) =>
   pipe(
-    String(value).split(splitter),
+    value,
+    String,
+    a => a.split(splitter),
     filter(is_number),
     filter(a => a.trim()),
     map(Number),

@@ -4,6 +4,7 @@ import {isEqual} from '@ver0/deep-equal'
 import {VscodeToolbarContainer} from '@vscode-elements/react-elements'
 import {compact} from 'es-toolkit'
 import {filter, map, pipe, take} from 'es-toolkit/fp'
+import {some} from 'es-toolkit/fp/iterator'
 
 import {Collapsible} from '../../../components/collapsible'
 import {IconGrid} from '../../../components/icon-grid'
@@ -11,6 +12,7 @@ import {Menu} from '../../../components/menu'
 import {ToolbarButton} from '../../../components/toolbar-button'
 import {component} from '../../../hocs'
 import {useCallback} from '../../../hooks/use-callback'
+import {hasValues} from '../../../misc'
 import {DEFAULT_QUERY_OPTIONS} from '../../../misc/constants'
 import {getId} from '../../../misc/get-id'
 import {pluralize} from '../../../misc/pluralize'
@@ -32,8 +34,16 @@ const matchesIconTheme = (icon, theme) =>
     // https://github.com/search?q=repo%3Aiconify%2Ficon-sets+%22%22%3A&type=code
     theme.current
   )
-    ? !compact(Object.keys(theme.list)).some(current =>
-        matchesIconTheme(icon, {...theme, current})
+    ? !pipe(
+        theme.list,
+        Object.keys,
+        compact,
+        some(current =>
+          matchesIconTheme(icon, {
+            ...theme,
+            current
+          })
+        )
       )
     : icon[
         {
@@ -112,52 +122,66 @@ export default component(({context, prefix}) => {
             },
             true,
             {
+              disabled: !hasValues(query.data.categories),
               label: pluralize(query.data.categories, 'category'),
-              menu: Object.keys(query.data.categories).map(category => {
-                const checked = category === state.category
+              menu: pipe(
+                query.data.categories,
+                Object.keys,
+                map(category => {
+                  const checked = category === state.category
 
-                return {
-                  checked,
-                  label: category,
-                  onClick: () => {
-                    store.set(({draft}) => {
-                      draft[prefix] = {
-                        ...(draft[prefix] ?? initialState),
-                        category: checked ? initialState.category : category
-                      }
-                    })
+                  return {
+                    checked,
+                    label: category,
+                    onClick: () => {
+                      store.set(({draft}) => {
+                        draft[prefix] = {
+                          ...(draft[prefix] ?? initialState),
+                          category: checked ? initialState.category : category
+                        }
+                      })
+                    }
                   }
-                }
-              })
+                })
+              )
             },
             'Themes',
-            ...[
-              ['prefix', query.data.prefixes],
-              ['suffix', query.data.suffixes]
-            ].map(([a, b]) => ({
-              label: pluralize(b, a),
-              menu: Object.entries(b).map(([c, d]) => {
-                const checked = c === state.theme[a]
+            ...pipe(
+              {
+                prefix: query.data.prefixes,
+                suffix: query.data.suffixes
+              },
+              Object.entries,
+              map(([a, b]) => ({
+                disabled: !hasValues(b),
+                label: pluralize(b, a),
+                menu: pipe(
+                  b,
+                  Object.entries,
+                  map(([c, d]) => {
+                    const checked = c === state.theme[a]
 
-                return {
-                  checked,
-                  label: d,
-                  onClick: () => {
-                    store.set(({draft}) => {
-                      const state = draft[prefix] ?? initialState
+                    return {
+                      checked,
+                      label: d,
+                      onClick: () => {
+                        store.set(({draft}) => {
+                          const state = draft[prefix] ?? initialState
 
-                      draft[prefix] = {
-                        ...state,
-                        theme: {
-                          ...state.theme,
-                          [a]: checked ? initialState.theme[a] : c
-                        }
+                          draft[prefix] = {
+                            ...state,
+                            theme: {
+                              ...state.theme,
+                              [a]: checked ? initialState.theme[a] : c
+                            }
+                          }
+                        })
                       }
-                    })
-                  }
-                }
-              })
-            }))
+                    }
+                  })
+                )
+              }))
+            )
           ]}
           render={
             <ToolbarButton checked={!isInitialState} controlled icon='filter' />

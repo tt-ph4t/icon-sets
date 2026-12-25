@@ -164,7 +164,9 @@ const Theme = Object.assign(
   }
 )
 
-export const File = component(({contents, name, ...props}) => {
+const defaultName = 'md'
+
+export const File = component(({contents, name = defaultName, ...props}) => {
   const theme = useTheme()
   const {theme: _theme} = useStore().useSelectValue('theme')
 
@@ -212,7 +214,7 @@ export const File = component(({contents, name, ...props}) => {
         <VscodeToolbarContainer>
           <Clipboard value={contents} />
           <ToolbarButton
-            disabled={name === '.md'}
+            disabled={name === defaultName}
             icon='download'
             onClick={async () => {
               await fileSaver(blob, name)

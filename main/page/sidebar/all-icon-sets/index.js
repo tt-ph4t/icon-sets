@@ -1,5 +1,6 @@
 import {useQuery} from '@tanstack/react-query'
 import {mapValues} from 'es-toolkit'
+import {groupBy, pipe} from 'es-toolkit/fp'
 import {sort} from 'fast-sort'
 
 import {Collapsible} from '../../../components/collapsible'
@@ -15,19 +16,23 @@ const CollapsibleList = collapsibleList()
 const queryOptions = {
   ...DEFAULT_QUERY_OPTIONS,
   select: iconSets => {
-    const categoryList = mapValues(
-      Object.groupBy(Object.values(iconSets), iconSet => iconSet.category),
-      iconSets =>
-        iconSets.map(iconSet => ({
-          prefix: iconSet.prefix
-        }))
+    const categories = pipe(
+      iconSets,
+      Object.values,
+      groupBy(iconSet => iconSet.category),
+      a =>
+        mapValues(a, iconSets =>
+          iconSets.map(iconSet => ({
+            prefix: iconSet.prefix
+          }))
+        )
     )
 
     return {
       iconSet: {
         category: {
-          list: categoryList,
-          names: sort(Object.keys(categoryList)).asc()
+          list: categories,
+          names: pipe(categories, Object.keys, a => sort(a).asc())
         },
         prefixes: Object.keys(iconSets)
       }

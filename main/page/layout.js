@@ -92,7 +92,8 @@ export default {
           sizeHint
           {...props}>
           {pipe(
-            React.Children.toArray(children),
+            children,
+            React.Children.toArray,
             (sidebarRight ? reverse : take)(Infinity)
           )}
         </SplitLayout>

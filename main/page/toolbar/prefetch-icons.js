@@ -118,14 +118,16 @@ export default Object.assign(
               description,
               onClick: () => {
                 store.set(({draft}) => {
-                  draft.batchSize = Math.abs(
-                    pipe(
-                      numbers(prompt(undefined, description), {
+                  draft.batchSize = pipe(
+                    prompt(undefined, description),
+                    a =>
+                      numbers(a, {
                         splitter: ' '
                       }),
-                      map(Math.round),
-                      find(isSafeInteger)
-                    ) ?? draft.batchSize
+                    map(Math.round),
+                    find(isSafeInteger),
+                    a => a ?? draft.batchSize,
+                    Math.abs
                   )
                 })
               }

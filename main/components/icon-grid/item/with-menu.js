@@ -295,8 +295,8 @@ export default Component =>
             label: 'Author',
             onClick: () => {
               prompt(
-                iconSetQuery.data.author.name,
-                iconSetQuery.data.author.url
+                iconSetQuery.data.author.url,
+                iconSetQuery.data.author.name
               )
             }
           },
@@ -306,12 +306,12 @@ export default Component =>
             label: 'Category'
           },
           {
-            description: `${iconSetQuery.data.license.spdx}${iconSetQuery.data.license.osiApproved ? ' (OSI)' : ''}`,
+            description: iconSetQuery.data.license.spdx,
             label: 'License',
             onClick: () => {
               prompt(
-                iconSetQuery.data.license.name,
-                iconSetQuery.data.license.url
+                iconSetQuery.data.license.url,
+                `${iconSetQuery.data.license.name}${iconSetQuery.data.license.osiApproved ? ' (OSI)' : ''}`
               )
             }
           },
@@ -418,7 +418,6 @@ export default Component =>
                   map(([a, b]) => `# ${sentenceCase(a)}\n${b}`),
                   join('\n\n')
                 )}
-                name='.md'
               />
             )
           },
@@ -517,7 +516,6 @@ export default Component =>
                   join('\n\n'),
                   a => `# https://iconify.design/docs/api\n\n${a}`
                 )}
-                name='.md'
               />
             )
           }
