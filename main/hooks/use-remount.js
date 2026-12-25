@@ -23,7 +23,7 @@ export const useRemount = Object.assign(
     return Object.assign(remount, {
       ...context,
       menu: {
-        label: context.label,
+        ...context,
         onClick: remount
       },
       state

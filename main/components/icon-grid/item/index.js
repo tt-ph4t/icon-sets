@@ -6,6 +6,7 @@ import {component} from '../../../hocs'
 import {useCustomizedIcons} from '../../../hooks/use-customized-icons'
 import {useFavoritedIcons} from '../../../hooks/use-favorited-icons'
 import {useIconQuery} from '../../../hooks/use-icon-query'
+import {useRemount} from '../../../hooks/use-remount'
 import {hasValues} from '../../../misc'
 import {buildIcon} from '../../../misc/build-icon'
 import {DEFAULT_ICON_CUSTOMISATIONS, THEME} from '../../../misc/constants'
@@ -81,23 +82,25 @@ const Svg = Object.assign(
   }
 )
 
-export default withQueryBoundary(
-  withMenu(
-    component(props => (
-      <>
-        <Svg {...props} />
-        <div
-          style={{
-            display: 'flex',
-            flexDirection: 'column',
-            position: 'absolute',
-            right: 0,
-            top: 0
-          }}>
-          <Badge.Favorited />
-          <Badge.Customized />
-        </div>
-      </>
-    ))
+export default useRemount.with(
+  withQueryBoundary(
+    withMenu(
+      component(props => (
+        <>
+          <Svg {...props} />
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'column',
+              position: 'absolute',
+              right: 0,
+              top: 0
+            }}>
+            <Badge.Favorited />
+            <Badge.Customized />
+          </div>
+        </>
+      ))
+    )
   )
 )

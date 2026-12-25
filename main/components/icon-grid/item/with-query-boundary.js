@@ -25,62 +25,61 @@ const Fallback = component(({children, ...props}) => (
 ))
 
 export default Component =>
-  useRemount.with(
-    component(({iconId, index, [useRemount.key]: remount}) => {
-      const {icon} = stringToIcon(iconId)
-      const queryClient = useQueryClient()
-      const iconQuery = useIconQuery(iconId)
+  component(({iconId, index, ...props}) => {
+    const {menu: remountMenu} = props[useRemount.key]
+    const {icon} = stringToIcon(iconId)
+    const queryClient = useQueryClient()
+    const iconQuery = useIconQuery(iconId)
 
-      const menu = useMemo(
-        () =>
-          pipe(
-            QUERY_CLIENT_MENU,
-            Object.entries,
-            map(([a, b]) => ({
-              label: b,
-              onClick: async () => {
-                await queryClient[a]({
-                  exact: true,
-                  queryKey: [iconId]
-                })
-              }
-            }))
-          ),
-        [iconId]
-      )
-
-      const fallbackMenu = useMemo(
-        () => [remount.menu, 'Query', ...menu],
-        [remount.menu, menu]
-      )
-
-      if (iconQuery.isLoading)
-        return (
-          <Menu data={fallbackMenu} render={<Fallback>{icon.name}</Fallback>} />
-        )
-
-      if (iconQuery.isError)
-        return (
-          <Menu
-            data={fallbackMenu}
-            render={
-              <Fallback
-                onClick={() => {
-                  prompt('Error', getErrorMessage(iconQuery.error))
-                }}
-                style={{
-                  color: THEME.COLORS.ERROR
-                }}>
-                {icon.name}
-              </Fallback>
+    const menu = useMemo(
+      () =>
+        pipe(
+          QUERY_CLIENT_MENU,
+          Object.entries,
+          map(([a, b]) => ({
+            label: b,
+            onClick: async () => {
+              await queryClient[a]({
+                exact: true,
+                queryKey: [iconId]
+              })
             }
-          />
-        )
+          }))
+        ),
+      [iconId]
+    )
 
+    const fallbackMenu = useMemo(
+      () => [remountMenu, 'Query', ...menu],
+      [remountMenu, menu]
+    )
+
+    if (iconQuery.isLoading)
       return (
-        <Context iconId={iconId} index={index}>
-          <Component menu={['Query', ...menu, true, remount.menu]} />
-        </Context>
+        <Menu data={fallbackMenu} render={<Fallback>{icon.name}</Fallback>} />
       )
-    })
-  )
+
+    if (iconQuery.isError)
+      return (
+        <Menu
+          data={fallbackMenu}
+          render={
+            <Fallback
+              onClick={() => {
+                prompt('Error', getErrorMessage(iconQuery.error))
+              }}
+              style={{
+                color: THEME.COLORS.ERROR
+              }}>
+              {icon.name}
+            </Fallback>
+          }
+        />
+      )
+
+    return (
+      <Context iconId={iconId} index={index}>
+        <Component menu={['Query', ...menu]} {...props} />
+      </Context>
+    )
+  })

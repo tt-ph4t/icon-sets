@@ -17,6 +17,7 @@ import {useCustomizedIcons} from '../../../hooks/use-customized-icons'
 import {useFavoritedIcons} from '../../../hooks/use-favorited-icons'
 import {useIconQuery} from '../../../hooks/use-icon-query'
 import {useMemo} from '../../../hooks/use-memo'
+import {useRemount} from '../../../hooks/use-remount'
 import {
   copy,
   fileSaver,
@@ -63,7 +64,7 @@ const aaaaaaaaaaaaaaaaaaaaaaaaa = value =>
   )
 
 export default Component =>
-  component(({menu, ...props}) => {
+  component(({menu, [useRemount.key]: remount, ...props}) => {
     const context = Context.useSelectValue('iconId', 'index')
     const {icon} = stringToIcon(context.iconId)
     const customizedIcons = useCustomizedIcons()
@@ -115,6 +116,7 @@ export default Component =>
           {
             label: capitalCase(iconQuery.data.name),
             menu: [
+              remount.menu,
               {
                 label: 'To',
                 menu: [
@@ -278,7 +280,7 @@ export default Component =>
                   }
                 }))
               ),
-              ...menu
+              ...castArray(menu)
             ]
           },
           true,
