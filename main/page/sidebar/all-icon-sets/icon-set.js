@@ -2,7 +2,7 @@ import {isEmptyString, isSymbol} from '@sindresorhus/is'
 import {useQuery} from '@tanstack/react-query'
 import {isEqual} from '@ver0/deep-equal'
 import {VscodeToolbarContainer} from '@vscode-elements/react-elements'
-import {compact} from 'es-toolkit'
+import {compact, toMerged} from 'es-toolkit'
 import {filter, map, pipe, take} from 'es-toolkit/fp'
 import {some} from 'es-toolkit/fp/iterator'
 
@@ -32,16 +32,16 @@ const matchesIconTheme = (icon, theme) =>
   isEmptyString(
     // https://iconify.design/docs/types/iconify-json-metadata.html#default-theme
     // https://github.com/search?q=repo%3Aiconify%2Ficon-sets+%22%22%3A&type=code
-    theme.current
+    theme.value
   )
     ? !pipe(
         theme.list,
         Object.keys,
         compact,
-        some(current =>
+        some(value =>
           matchesIconTheme(icon, {
             ...theme,
-            current
+            value
           })
         )
       )
@@ -49,12 +49,12 @@ const matchesIconTheme = (icon, theme) =>
         {
           prefix: 'startsWith',
           suffix: 'endsWith'
-        }[theme.match]
+        }[theme.type]
       ](
         {
-          prefix: `${theme.current}-`,
-          suffix: `-${theme.current}`
-        }[theme.match]
+          prefix: `${theme.value}-`,
+          suffix: `-${theme.value}`
+        }[theme.type]
       )
 
 export default component(({context, prefix}) => {
@@ -73,6 +73,12 @@ export default component(({context, prefix}) => {
   })
 
   const isInitialState = isEqual(state, initialState)
+
+  const storeSet = useCallback(value => {
+    store.set(({draft}) => {
+      draft[prefix] = toMerged(draft[prefix] ?? initialState, value)
+    })
+  })
 
   return (
     <Collapsible
@@ -94,15 +100,15 @@ export default component(({context, prefix}) => {
                       query.data.categories[state.category]?.includes(icon)) &&
                     (isSymbol(state.theme.prefix) ||
                       matchesIconTheme(icon, {
-                        current: state.theme.prefix,
                         list: query.data.prefixes,
-                        match: 'prefix'
+                        type: 'prefix',
+                        value: state.theme.prefix
                       })) &&
                     (isSymbol(state.theme.suffix) ||
                       matchesIconTheme(icon, {
-                        current: state.theme.suffix,
                         list: query.data.suffixes,
-                        match: 'suffix'
+                        type: 'suffix',
+                        value: state.theme.suffix
                       }))
                 ),
             map(icon => getId(query.data.prefix, icon))
@@ -115,9 +121,7 @@ export default component(({context, prefix}) => {
             {
               label: 'Reset',
               onClick: () => {
-                store.set(({draft}) => {
-                  delete draft[prefix]
-                })
+                store.delete(prefix)
               }
             },
             true,
@@ -134,11 +138,8 @@ export default component(({context, prefix}) => {
                     checked,
                     label: category,
                     onClick: () => {
-                      store.set(({draft}) => {
-                        draft[prefix] = {
-                          ...(draft[prefix] ?? initialState),
-                          category: checked ? initialState.category : category
-                        }
+                      storeSet({
+                        category: checked ? initialState.category : category
                       })
                     }
                   }
@@ -165,15 +166,9 @@ export default component(({context, prefix}) => {
                       checked,
                       label: d,
                       onClick: () => {
-                        store.set(({draft}) => {
-                          const state = draft[prefix] ?? initialState
-
-                          draft[prefix] = {
-                            ...state,
-                            theme: {
-                              ...state.theme,
-                              [a]: checked ? initialState.theme[a] : c
-                            }
+                        storeSet({
+                          theme: {
+                            [a]: checked ? initialState.theme[a] : c
                           }
                         })
                       }

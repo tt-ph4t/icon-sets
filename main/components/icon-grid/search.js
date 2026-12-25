@@ -45,7 +45,6 @@ const Search = component(({children, ...props}) => {
         invalid={
           !searchTerm.isDefault(searchTermState) && !isWordChar(searchTermState)
         }
-        placeholder='Search'
         value={searchTermState}
         {...props}>
         <VscodeIcon name='search' slot='content-before' />

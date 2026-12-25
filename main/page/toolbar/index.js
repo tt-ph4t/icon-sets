@@ -74,7 +74,6 @@ export default (
         <Layout.SidebarRightToggle />
         <Devtools.Toggle />
         <IconGrid.Search>
-          <PrefetchIcons.Actions />
           <AllIconQueries />
         </IconGrid.Search>
         <PageRemount />

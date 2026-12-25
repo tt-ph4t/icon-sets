@@ -49,6 +49,11 @@ export const withImmerAtom = (initialValue = EMPTY.OBJECT) => {
       const setAtom = useSetAtom(atom)
 
       return {
+        delete: useCallback((...keys) => {
+          setAtom(draft => {
+            for (const key of keys) delete draft[key]
+          })
+        }),
         // https://jotai.org/docs/utilities/resettable
         reset: useCallback((...keys) => {
           setAtom(
