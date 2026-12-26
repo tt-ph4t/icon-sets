@@ -1,6 +1,6 @@
-import {SVG} from '@mhaadi/svg'
 import {isEqual} from '@ver0/deep-equal'
 import {VscodeIcon} from '@vscode-elements/react-elements'
+import SVG from 'react-inlinesvg'
 
 import {component} from '../../../hocs'
 import {useCustomizedIcons} from '../../../hooks/use-customized-icons'
@@ -62,15 +62,16 @@ const Badge = Object.assign(
 )
 
 const Svg = Object.assign(
-  component(props => {
+  component(({size = 'calc(var(--spacing) * 12)', ...props}) => {
     const {iconId} = Context.useSelectValue('iconId')
     const iconQuery = useIconQuery(iconId, Svg.queryOptions)
 
     return (
       <SVG
-        size='calc(var(--spacing) * 12)'
+        height={size}
         src={iconQuery.data}
         title={iconId}
+        width={size}
         {...props}
       />
     )

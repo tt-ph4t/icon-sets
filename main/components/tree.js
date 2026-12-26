@@ -25,13 +25,13 @@ const normalizeData = data =>
     data,
     castArray,
     filter(isPlainObject),
-    map(({children, ...rest}) => ({
-      children: normalizeData(children),
+    map(({tree, ...rest}) => ({
+      tree: normalizeData(tree),
       ...rest
     }))
   )
 
-const Item = component(({checked, children, label, ...props}) => (
+const Item = component(({checked, label, tree, ...props}) => (
   <VscodeTreeItem {...props}>
     {label}
     {isBoolean(checked) && (
@@ -41,7 +41,7 @@ const Item = component(({checked, children, label, ...props}) => (
         slot='icon-leaf'
       />
     )}
-    {renderItems(children)}
+    {renderItems(tree)}
   </VscodeTreeItem>
 ))
 
@@ -59,7 +59,7 @@ export const Tree = Object.assign(
           ] = args
 
           await item._path
-            .reduce((a, b) => (a.children ?? a)[b], data)
+            .reduce((a, b) => (a.tree ?? a)[b], data)
             .onClick?.(...args)
 
           if (item.branch) item.open // ? useStore

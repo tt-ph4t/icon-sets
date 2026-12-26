@@ -33,9 +33,6 @@ importers:
       '@leeoniya/ufuzzy':
         specifier: 1.0.19
         version: 1.0.19
-      '@mhaadi/svg':
-        specifier: 0.6.0
-        version: 0.6.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(solid-js@1.9.21)(svgo@4.1.0)(vite@7.3.2(lightningcss@1.33.0)(terser@5.51.2))
       '@msgpack/msgpack':
         specifier: 3.1.3
         version: 3.1.3
@@ -219,6 +216,9 @@ importers:
       react-error-boundary:
         specifier: 6.1.7
         version: 6.1.7(@types/react@19.3.0)(react@19.3.1)
+      react-inlinesvg:
+        specifier: 4.6.0
+        version: 4.6.0(react@19.3.1)
       react-resizable:
         specifier: 5.0.0
         version: 5.0.0(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -922,10 +922,6 @@ packages:
       css-tree:
         optional: true
 
-  '@csstools/css-tokenizer@3.0.4':
-    resolution: {integrity: sha512-Vd/9EVDiu6PPJt9yAh6roZP6El1xHrdvIVGjyBsHR0RYwNHgL7FJPyIIW4fANJNG6FtyZfvlRPpFI4ZM/lubvw==}
-    engines: {node: '>=18'}
-
   '@csstools/css-tokenizer@4.0.3':
     resolution: {integrity: sha512-gdkFe/Z4KU1q8Y5S3GYScXGcOnO56dgWwIs5+97Ij1VIKISItOIUlCXUq4VLbdnRclF+SSQ49sLsn3KeV111AA==}
     engines: {node: '>=20.19.0'}
@@ -1277,54 +1273,6 @@ packages:
 
   '@lit/reactive-element@2.1.2':
     resolution: {integrity: sha512-pbCDiVMnne1lYUIaYNN5wrwQXDtHaYtg7YEFPeW+hws6U47WeFvISGUWekPGKWOP1ygrs0ef0o1VJMk1exos5A==}
-
-  '@mhaadi/svg@0.6.0':
-    resolution: {integrity: sha512-40Jk3Mnz2n80zzyPktpR5ebgZFP8RDr6tg42THU4uo0OQhpX4Q/YOBjCU7oObeu4Prz/XWyRMOWDlr+V2l6TJw==}
-    engines: {node: '>=18'}
-    peerDependencies:
-      '@angular/common': '>=20'
-      '@angular/core': '>=20'
-      '@angular/platform-browser': '>=20'
-      astro: '>=5'
-      next: '>=16.4.6'
-      react: '>=18'
-      react-dom: '>=18'
-      react-native: '*'
-      react-native-svg: '*'
-      solid-js: '>=1.9 <2'
-      svelte: '>=5'
-      svgo: '>=4'
-      vite: '>=5'
-      vue: '>=3'
-    peerDependenciesMeta:
-      '@angular/common':
-        optional: true
-      '@angular/core':
-        optional: true
-      '@angular/platform-browser':
-        optional: true
-      astro:
-        optional: true
-      next:
-        optional: true
-      react:
-        optional: true
-      react-dom:
-        optional: true
-      react-native:
-        optional: true
-      react-native-svg:
-        optional: true
-      solid-js:
-        optional: true
-      svelte:
-        optional: true
-      svgo:
-        optional: true
-      vite:
-        optional: true
-      vue:
-        optional: true
 
   '@microsoft/fetch-event-source@2.0.1':
     resolution: {integrity: sha512-W6CLUJ2eBMw3Rec70qrsEW0jOm/3twwJv21mrmj2yORiaVmVYGS4sSS5yUwvQc1ZlDLYGPnClVWmUUMagKNsfA==}
@@ -3352,10 +3300,6 @@ packages:
   '@vscode/codicons@0.0.46-24':
     resolution: {integrity: sha512-KIDWUYxG6eh+DHRg+3G4bS487T+g1ZkLfB4HylOBbCcHsvLdfLMRM/m92DS1Ljhi8nglLr9ucwwWhHTEAC+DpA==}
 
-  '@xmldom/xmldom@0.9.12':
-    resolution: {integrity: sha512-5AXjrcMClTryPe9LgZrygpB1lj7s0S9E0+W+AHaVKAVyHanafK86iPSvG5xHVSp/jC+VH1UXu0TAEmY279xH7A==}
-    engines: {node: '>=14.6'}
-
   acorn-jsx@5.3.2:
     resolution: {integrity: sha512-rq9s+JNhf0IChjtDXxllJ7g41oZk5SlXtp0LHwyA5cejwn7vKmKp4pPri6YEePv2PU65sAsegbXtIinmDFDXgQ==}
     peerDependencies:
@@ -4945,6 +4889,16 @@ packages:
 
   react-fast-compare@3.2.3:
     resolution: {integrity: sha512-WY9YHI1jjYC5a2lNRfHbeaNVQqiY+mMKWBSw1mPU0FgevlxI6V7izhNYz7Vp5ieFxetuRb6RmihPQxXEzg7oWQ==}
+
+  react-from-dom@0.7.5:
+    resolution: {integrity: sha512-CO92PmMKo/23uYPm6OFvh5CtZbMgHs/Xn+o095Lz/TZj9t8DSDhGdSOMLxBxwWI4sr0MF17KUn9yJWc5Q00R/w==}
+    peerDependencies:
+      react: 16.8 - 19
+
+  react-inlinesvg@4.6.0:
+    resolution: {integrity: sha512-Y+cyg6G1v0wDfpRajVNLdGtkuC8ls6tLQpCP13ddh80u1MyorRkPmbtnIFQdi2Wz2OklESC1eaiukTKEEMFxbQ==}
+    peerDependencies:
+      react: 16.8 - 19
 
   react-is@16.13.1:
     resolution: {integrity: sha512-24e6ynE2H+OKt4kqsOvNd8kBpV65zoxbA4BVsEOB3ARVWQki/DHzaUoC5KuON/BiccDaCCTZBuOcfZs70kR8bQ==}
@@ -6542,8 +6496,6 @@ snapshots:
     optionalDependencies:
       css-tree: 3.2.1
 
-  '@csstools/css-tokenizer@3.0.4': {}
-
   '@csstools/css-tokenizer@4.0.3': {}
 
   '@emnapi/core@1.11.3':
@@ -6882,18 +6834,6 @@ snapshots:
   '@lit/reactive-element@2.1.2':
     dependencies:
       '@lit-labs/ssr-dom-shim': 1.6.0
-
-  '@mhaadi/svg@0.6.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(solid-js@1.9.21)(svgo@4.1.0)(vite@7.3.2(lightningcss@1.33.0)(terser@5.51.2))':
-    dependencies:
-      '@csstools/css-tokenizer': 3.0.4
-      '@iconify/utils': 3.1.8
-      '@xmldom/xmldom': 0.9.12
-    optionalDependencies:
-      react: 19.3.1
-      react-dom: 19.3.1(react@19.3.1)
-      solid-js: 1.9.21
-      svgo: 4.1.0
-      vite: 7.3.2(lightningcss@1.33.0)(terser@5.51.2)
 
   '@microsoft/fetch-event-source@2.0.1': {}
 
@@ -8829,8 +8769,6 @@ snapshots:
 
   '@vscode/codicons@0.0.46-24': {}
 
-  '@xmldom/xmldom@0.9.12': {}
-
   acorn-jsx@5.3.2(acorn@8.19.0):
     dependencies:
       acorn: 8.19.0
@@ -10739,6 +10677,15 @@ snapshots:
       '@types/react': 19.3.0
 
   react-fast-compare@3.2.3: {}
+
+  react-from-dom@0.7.5(react@19.3.1):
+    dependencies:
+      react: 19.3.1
+
+  react-inlinesvg@4.6.0(react@19.3.1):
+    dependencies:
+      react: 19.3.1
+      react-from-dom: 0.7.5(react@19.3.1)
 
   react-is@16.13.1: {}
 
