@@ -65,8 +65,8 @@ export default component(() => {
             }
           }))
         ]}
-        renderItem={(...[, props]) => (
-          <IconSet prefix={props.context.id} {...props} />
+        renderItem={(...[, {context}]) => (
+          <IconSet index={context.index} prefix={context.id} />
         )}
       />
     </Collapsible>

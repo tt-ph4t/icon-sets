@@ -57,7 +57,7 @@ const matchesIconTheme = (icon, theme) =>
         }[theme.type]
       )
 
-export default component(({context, prefix}) => {
+export default component(({index, prefix, ...props}) => {
   const store = useStore()
 
   const state = store.useSelectValue(
@@ -83,8 +83,8 @@ export default component(({context, prefix}) => {
   return (
     <Collapsible
       description={query.data.category}
-      heading={`${context.index + 1}. ${query.data.name}`}
-      {...context.CollapsibleProps}>
+      heading={`${index + 1}. ${query.data.name}`}
+      {...props}>
       <div
         style={{
           height: 'var(--sidebar-content-height)'

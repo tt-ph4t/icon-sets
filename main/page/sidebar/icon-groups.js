@@ -1,7 +1,8 @@
 import {useQuery} from '@tanstack/react-query'
 import {capitalCase} from 'change-case'
 import {mapValues} from 'es-toolkit'
-import {castArray, size} from 'es-toolkit/compat'
+import {castArray} from 'es-toolkit/compat'
+import {forEach, map, pipe} from 'es-toolkit/fp'
 import {sort} from 'fast-sort'
 
 import {Collapsible} from '../../components/collapsible'
@@ -28,34 +29,60 @@ const queryOptions = {
     const data = {}
 
     const set = (a, b, iconIds) => {
-      ;((data[a] ??= {})[b] ??= []).push(...castArray(iconIds))
-    }
-
-    for (const iconSet of Object.values(iconSets)) {
-      const iconIds = iconSet.icons.map(icon => getId(iconSet.prefix, icon))
-
-      mapValues(groupSelectors, (a, b) => {
-        set(b, a(iconSet), iconIds)
+      pipe(iconIds, castArray, c => {
+        ;((data[a] ??= {})[b] ??= []).push(...c)
       })
-
-      for (const tag of iconSet.tags) set('Tag', tag, iconIds)
-
-      for (const [character, icon] of Object.entries(iconSet.chars))
-        set('Character', character, getId(iconSet.prefix, icon))
-
-      for (const icon of iconSet.icons)
-        set('Icon', capitalCase(icon), getId(iconSet.prefix, icon))
-
-      for (const [alias, icons] of Object.entries(iconSet.aliases))
-        for (const icon of icons)
-          set('Alias', capitalCase(alias), getId(iconSet.prefix, icon))
     }
+
+    pipe(
+      iconSets,
+      Object.values,
+      forEach(iconSet => {
+        pipe(
+          iconSet.icons,
+          map(icon => {
+            const iconId = getId(iconSet.prefix, icon)
+
+            set('Icon', capitalCase(icon), iconId)
+
+            return iconId
+          }),
+          iconIds => {
+            mapValues(groupSelectors, (a, b) => {
+              set(b, a(iconSet), iconIds)
+            })
+
+            for (const tag of iconSet.tags) set('Tag', tag, iconIds)
+          }
+        )
+
+        pipe(
+          iconSet.chars,
+          Object.entries,
+          forEach(([character, icon]) => {
+            set('Character', character, getId(iconSet.prefix, icon))
+          })
+        )
+
+        pipe(
+          iconSet.aliases,
+          Object.entries,
+          forEach(([alias, icons]) => {
+            for (const icon of icons)
+              set('Alias', capitalCase(alias), getId(iconSet.prefix, icon))
+          })
+        )
+      })
+    )
 
     return {
       CollapsibleListIdsMap: mapValues(data, (a, b) =>
-        sort(Object.keys(a))
-          .asc()
-          .map(a => getId(`[${b}]`, a))
+        pipe(
+          a,
+          Object.keys,
+          a => sort(a).asc(),
+          map(a => getId(`[${b}]`, a))
+        )
       ),
       groupedIconIds: data
     }
@@ -68,31 +95,31 @@ export default component(() => {
 
   return (
     <Collapsible
-      description={size(query.data.groupedIconIds[state])}
+      description={query.data.CollapsibleListIdsMap[state].length}
       heading='icon groups'>
       <CollapsibleList
         ids={query.data.CollapsibleListIdsMap[state]}
         menu={[
-          pluralize(query.data.groupedIconIds, 'group'),
-          ...sort(Object.keys(query.data.groupedIconIds))
-            .asc()
-            .map(a => ({
+          pluralize(query.data.CollapsibleListIdsMap, 'group'),
+          ...pipe(
+            query.data.CollapsibleListIdsMap,
+            Object.keys,
+            a => sort(a).asc(),
+            map(a => ({
               checked: a === state,
               label: a,
               onClick: () => {
                 setState(a)
               }
             }))
+          )
         ]}
         renderItem={(...[, {context}]) => {
           const [, heading] = context.id.split(ID_SEPARATOR)
           const iconIds = query.data.groupedIconIds[state][heading]
 
           return (
-            <Collapsible
-              description={iconIds.length}
-              heading={heading}
-              {...context.CollapsibleProps}>
+            <Collapsible description={iconIds.length} heading={heading}>
               <div
                 style={{
                   height: 'var(--sidebar-content-height)'

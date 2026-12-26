@@ -19,7 +19,7 @@ export default () => {
   const Item = component(({id, index, renderItem}) => {
     const store = useStore()
 
-    const CollapsibleProps = store.useSelectValue(
+    const SlotProps = store.useSelectValue(
       ({draft}) => ({
         defaultOpen: !index,
         onOpenChange: open => {
@@ -33,18 +33,21 @@ export default () => {
         ...draft[id]
       }),
       {
-        deps: [id, index, store]
+        deps: [id, index]
       }
     )
 
-    return Slot.render({
-      bespoke: renderItem,
-      context: {
-        CollapsibleProps,
-        id,
-        index
-      }
-    })
+    return (
+      <Slot {...SlotProps}>
+        {Slot.render({
+          bespoke: renderItem,
+          context: {
+            id,
+            index
+          }
+        })}
+      </Slot>
+    )
   })
 
   return Object.assign(
