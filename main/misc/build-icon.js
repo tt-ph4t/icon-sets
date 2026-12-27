@@ -12,6 +12,7 @@ import {fileName, FRAMEWORKS} from '@svgt/core/frameworks'
 import {mapValues} from 'es-toolkit'
 import {pipe} from 'es-toolkit/fp'
 import {reduce} from 'es-toolkit/fp/iterator'
+import parse from 'html-react-parser'
 import {optimize} from 'svgo/browser'
 
 import {getIconFilePaths, hasValues} from './'
@@ -118,7 +119,8 @@ export const buildIcon = Object.assign(
               return a
             }, {})
           ),
-          html
+          html,
+          react: parse(html)
         }
       }
 

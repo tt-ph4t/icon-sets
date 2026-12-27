@@ -7,7 +7,6 @@ import {capitalCase, sentenceCase} from 'change-case'
 import {findKey, identity, mapValues, range} from 'es-toolkit'
 import {castArray, size} from 'es-toolkit/compat'
 import {compact, filter, join, map, pick, pipe, union} from 'es-toolkit/fp'
-import parse from 'html-react-parser'
 import mime from 'mime'
 import React from 'react'
 
@@ -170,21 +169,21 @@ export default Component =>
                           compact(), // ?
                           map(({onClick, ...rest}) => ({
                             onClick: async () => {
-                              const reactElement = parse(
-                                iconQuery.data[buildIcon.key].to.html
-                              )
-
                               pipe(
                                 await takumi(
                                   (a === 'jpeg' && !iconQuery.data.palette
                                     ? React.cloneElement
                                     : identity)(
-                                    reactElement,
-                                    mergeProps(reactElement.props, {
-                                      style: {
-                                        backgroundColor: 'white'
+                                    iconQuery.data[buildIcon.key].to.react,
+                                    mergeProps(
+                                      iconQuery.data[buildIcon.key].to.react
+                                        .props,
+                                      {
+                                        style: {
+                                          backgroundColor: 'white'
+                                        }
                                       }
-                                    })
+                                    )
                                   ),
                                   {
                                     ...iconSize,

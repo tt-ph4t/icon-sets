@@ -1,6 +1,6 @@
 import {isEqual} from '@ver0/deep-equal'
 import {VscodeIcon} from '@vscode-elements/react-elements'
-import SVG from 'react-inlinesvg'
+import React from 'react'
 
 import {component} from '../../../hocs'
 import {useCustomizedIcons} from '../../../hooks/use-customized-icons'
@@ -66,19 +66,22 @@ const Svg = Object.assign(
     const {iconId} = Context.useSelectValue('iconId')
     const iconQuery = useIconQuery(iconId, Svg.queryOptions)
 
-    return (
-      <SVG
-        height={size}
-        src={iconQuery.data}
-        title={iconId}
-        width={size}
-        {...props}
-      />
+    return React.cloneElement(
+      iconQuery.data,
+      {
+        height: size,
+        width: size,
+        ...props
+      },
+      <>
+        <title>{iconId}</title>
+        {iconQuery.data.props.children}
+      </>
     )
   }),
   {
     queryOptions: {
-      select: icon => icon[buildIcon.key].to.html
+      select: icon => icon[buildIcon.key].to.react
     }
   }
 )
