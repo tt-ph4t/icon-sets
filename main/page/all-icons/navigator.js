@@ -1,8 +1,10 @@
 import {useHotkey} from '@tanstack/react-hotkeys'
 import {useQuery} from '@tanstack/react-query'
 import Cycled from 'cycled'
+import {pipe} from 'es-toolkit/fp'
 
 import {Button} from '../../components/button'
+import {Menu} from '../../components/menu'
 import {component} from '../../hocs'
 import {useCallback} from '../../hooks/use-callback'
 import {useIconSetMenuQuery} from '../../hooks/use-icon-set-menu-query'
@@ -11,12 +13,63 @@ import {useStore} from './misc'
 
 const cycled = new Cycled(EMPTY.ARRAY)
 
-const queryOptions = {
-  ...DEFAULT_QUERY_OPTIONS,
-  select: iconSets => {
-    if (cycled.length === 0) cycled.push(...Object.keys(iconSets))
+const Select = Object.assign(
+  component(props => {
+    const store = useStore()
+    const query = useQuery(Select.queryOptions)
+
+    const {selectedIconSetPrefixes} = store.useSelectValue(
+      'selectedIconSetPrefixes'
+    )
+
+    const iconSetMenuQuery = useIconSetMenuQuery(iconSet => {
+      const checked =
+        selectedIconSetPrefixes.length === 1 &&
+        iconSet.prefix === selectedIconSetPrefixes[0]
+
+      return {
+        checked,
+        onClick: () => {
+          store.set(({draft}) => {
+            draft.selectedIconSetPrefixes = checked
+              ? query.data
+              : [iconSet.prefix]
+          })
+        }
+      }
+    })
+
+    return (
+      <Menu
+        data={iconSetMenuQuery.data}
+        render={<Button.Group.Item icon='list-selection' {...props} />}
+      />
+    )
+  }),
+  {
+    queryOptions: {
+      ...DEFAULT_QUERY_OPTIONS,
+      select: Object.keys
+    }
   }
-}
+)
+
+const InitCycled = Object.assign(
+  component(() => {
+    useQuery(InitCycled.queryOptions)
+  }),
+  {
+    queryOptions: {
+      ...DEFAULT_QUERY_OPTIONS,
+      select: iconSets => {
+        if (cycled.length === 0)
+          pipe(iconSets, Object.keys, a => {
+            cycled.push(...a)
+          })
+      }
+    }
+  }
+)
 
 export default component(props => {
   const store = useStore()
@@ -25,12 +78,11 @@ export default component(props => {
     'selectedIconSetPrefixes'
   )
 
-  const hasSingleSelectedIconSet = selectedIconSetPrefixes.length === 1
-
   const step = useCallback((steps = 0) => {
-    cycled.index = hasSingleSelectedIconSet
-      ? cycled.indexOf(selectedIconSetPrefixes[0]) + steps
-      : 0
+    cycled.index =
+      selectedIconSetPrefixes.length === 1
+        ? cycled.indexOf(selectedIconSetPrefixes[0]) + steps
+        : 0
 
     store.set(({draft}) => {
       draft.selectedIconSetPrefixes = [cycled.current()]
@@ -48,35 +100,14 @@ export default component(props => {
   useHotkey('ArrowRight', next)
   useHotkey('ArrowLeft', previous)
 
-  useQuery(queryOptions)
-
-  const iconSetMenuQuery = useIconSetMenuQuery(iconSet => ({
-    checked:
-      hasSingleSelectedIconSet && iconSet.prefix === selectedIconSetPrefixes[0],
-    onClick: () => {
-      store.set(({draft}) => {
-        draft.selectedIconSetPrefixes = [iconSet.prefix]
-      })
-    }
-  }))
-
   return (
-    <Button.Group
-      data={[
-        {
-          icon: 'chevron-left',
-          onClick: previous
-        },
-        {
-          icon: 'chevron-right',
-          onClick: next
-        },
-        {
-          icon: 'list-selection',
-          menu: iconSetMenuQuery.data
-        }
-      ]}
-      {...props}
-    />
+    <>
+      <InitCycled />
+      <Button.Group {...props}>
+        <Button.Group.Item icon='chevron-left' onClick={previous} />
+        <Button.Group.Item icon='chevron-right' onClick={next} />
+        <Select />
+      </Button.Group>
+    </>
   )
 })

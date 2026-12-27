@@ -34,18 +34,10 @@ const Label = component(props => {
   })
 
   return (
-    <Button.Group
-      data={[
-        {
-          children: query.data.label
-        },
-        {
-          icon: 'filter',
-          secondary: !query.data.isFiltered
-        }
-      ]}
-      {...props}
-    />
+    <Button.Group {...props}>
+      <Button.Group.Item>{query.data.label}</Button.Group.Item>
+      <Button.Group.Item icon='filter' secondary={!query.data.isFiltered} />
+    </Button.Group>
   )
 })
 

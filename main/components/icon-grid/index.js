@@ -34,6 +34,7 @@ import {SORT_DIRECTIONS} from '../../misc/constants'
 import {pluralize} from '../../misc/pluralize'
 import {prettyBytes} from '../../misc/pretty-bytes'
 import {Button} from '../button'
+import {Menu} from '../menu'
 import Grid from './grid'
 import Item from './item'
 import Search from './search'
@@ -123,11 +124,10 @@ export const IconGrid = Object.assign(
                 <batcher.Subscribe
                   selector={batcherState => pick(batcherState, ['isPending'])}>
                   {batcherState => (
-                    <Button.Group
-                      data={[
-                        {
-                          children: pluralize(state.iconIds, 'icon'),
-                          menu: hasFilteredIconIds && [
+                    <Button.Group>
+                      <Menu
+                        data={
+                          hasFilteredIconIds && [
                             'Favorite',
                             ...pipe(
                               useFavoritedIcons.actions,
@@ -175,14 +175,19 @@ export const IconGrid = Object.assign(
                               label: 'Download'
                             }
                           ]
-                        },
-                        {
-                          icon: remount.icon,
-                          onClick: remount,
-                          secondary: !batcherState.isPending
                         }
-                      ]}
-                    />
+                        render={
+                          <Button.Group.Item>
+                            {pluralize(state.iconIds, 'icon')}
+                          </Button.Group.Item>
+                        }
+                      />
+                      <Button.Group.Item
+                        icon={remount.icon}
+                        onClick={remount}
+                        secondary={!batcherState.isPending}
+                      />
+                    </Button.Group>
                   )}
                 </batcher.Subscribe>
                 {children}
