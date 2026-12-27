@@ -4,7 +4,7 @@ import {mapValues} from 'es-toolkit'
 
 import {component} from '../../hocs'
 import {useEffect} from '../../hooks/use-effect'
-import {useOnceEffect} from '../../hooks/use-once-effect'
+import {useInitEffect} from '../../hooks/use-init-effect'
 import {hasValues} from '../../misc'
 import {EMPTY} from '../../misc/constants'
 import {withImmerAtom} from '../../misc/with-immer-atom'
@@ -57,7 +57,7 @@ export default {
       })
     })
 
-    useOnceEffect(() => {
+    useInitEffect('font sync', () => {
       updateCssVariables()
 
       if (!hasValues(state.default))
@@ -66,7 +66,7 @@ export default {
             document.documentElement.style.getPropertyValue(a)
           )
         })
-    }, EMPTY.ARRAY)
+    })
 
     useEffect(() => {
       document.documentElement.dataset.fontUpdatedAt = Date.now()

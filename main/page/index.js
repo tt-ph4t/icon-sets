@@ -11,6 +11,7 @@ import root from 'react-shadow'
 import {Boundary} from '../components/boundary'
 import {ProgressBar} from '../components/progress'
 import {Slot} from '../components/slot'
+import {ThemeInit} from '../components/theme'
 import {component} from '../hocs'
 import {useIsQueryBusy} from '../hooks/use-is-query-busy'
 import {useRemount} from '../hooks/use-remount'
@@ -50,41 +51,44 @@ export default withProviders(
         useHotkey('F5', remount)
 
         return (
-          <Context remount={remount}>
-            <Layout.Resizable>
-              <root.div
-                style={{
-                  display: 'flex',
-                  flexDirection: 'column',
-                  height: 'inherit',
-                  position: 'relative',
-                  width: 'inherit'
-                }}>
-                <div
+          <>
+            <ThemeInit />
+            <Context remount={remount}>
+              <Layout.Resizable>
+                <root.div
                   style={{
-                    insetInline: 0,
-                    position: 'absolute',
-                    zIndex: 1
+                    display: 'flex',
+                    flexDirection: 'column',
+                    height: 'inherit',
+                    position: 'relative',
+                    width: 'inherit'
                   }}>
-                  <Loading />
-                </div>
-                <Layout.Split>
-                  <Sidebar />
-                  <AllIcons />
-                </Layout.Split>
-                <VscodeFormContainer
-                  style={{
-                    alignSelf: 'center',
-                    bottom: 0,
-                    position: 'absolute'
-                  }}>
-                  <VscodeFormGroup variant='settings-group'>
-                    <VscodeFormHelper>{toolbar}</VscodeFormHelper>
-                  </VscodeFormGroup>
-                </VscodeFormContainer>
-              </root.div>
-            </Layout.Resizable>
-          </Context>
+                  <div
+                    style={{
+                      insetInline: 0,
+                      position: 'absolute',
+                      zIndex: 1
+                    }}>
+                    <Loading />
+                  </div>
+                  <Layout.Split>
+                    <Sidebar />
+                    <AllIcons />
+                  </Layout.Split>
+                  <VscodeFormContainer
+                    style={{
+                      alignSelf: 'center',
+                      bottom: 0,
+                      position: 'absolute'
+                    }}>
+                    <VscodeFormGroup variant='settings-group'>
+                      <VscodeFormHelper>{toolbar}</VscodeFormHelper>
+                    </VscodeFormGroup>
+                  </VscodeFormContainer>
+                </root.div>
+              </Layout.Resizable>
+            </Context>
+          </>
         )
       })
     )

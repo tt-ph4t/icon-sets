@@ -1,11 +1,11 @@
 import {isEqual} from '@ver0/deep-equal'
 import {useEventListener} from 'ahooks'
 import Cycled from 'cycled'
-import {asyncNoop} from 'es-toolkit'
+import {noop} from 'es-toolkit'
 import {map, pipe} from 'es-toolkit/fp'
 
 import {component} from '../hocs'
-import {useOnceEffect} from '../hooks/use-once-effect'
+import {useInitEffect} from '../hooks/use-init-effect'
 import {useRef} from '../hooks/use-ref'
 import {EMPTY} from '../misc/constants'
 import {withImmerAtom} from '../misc/with-immer-atom'
@@ -16,10 +16,21 @@ const changeEvent = new Event('change')
 const useStore = withImmerAtom({
   id: '',
   ids: EMPTY.ARRAY,
-  set: asyncNoop
+  set: noop
 })
 
 const cycled = new Cycled(useStore.initial.ids)
+
+const initialTheme = {
+  dark: {
+    label: 'Dark',
+    value: 'dark-v2'
+  },
+  light: {
+    label: 'Light',
+    value: 'light-v2'
+  }
+}
 
 const DevToolbar = component(props => {
   const ref = useRef()
@@ -27,7 +38,7 @@ const DevToolbar = component(props => {
   const store = useStore()
   const {ids} = store.useSelectValue('ids')
 
-  useOnceEffect(() => {
+  useInitEffect('theme?', () => {
     if (isEqual(ids, useStore.initial.ids)) {
       const selectorElement = ref.current.shadowRoot
         .querySelector('vscode-theme-selector')
@@ -41,16 +52,7 @@ const DevToolbar = component(props => {
           label: option.textContent,
           value: option.value
         })),
-        () => [
-          {
-            label: 'Light',
-            value: 'light-v2'
-          },
-          {
-            label: 'Dark',
-            value: 'dark-v2'
-          }
-        ]
+        () => Object.values(initialTheme)
       )
 
       cycled.push(...ids)
@@ -67,7 +69,7 @@ const DevToolbar = component(props => {
         }
       })
     }
-  }, EMPTY.ARRAY)
+  })
 
   useEventListener(
     changeEvent.type,
@@ -92,6 +94,23 @@ const DevToolbar = component(props => {
   )
 })
 
+export const ThemeInit = component(props => {
+  const theme = useTheme()
+
+  useInitEffect('theme init', () => {
+    theme.set(initialTheme[theme.colorMode].value) // ?
+  })
+
+  return (
+    <Slot
+      style={{
+        display: 'none'
+      }}>
+      <DevToolbar {...props} />
+    </Slot>
+  )
+})
+
 export const useTheme = () => {
   const state = useStore().useValue()
   const isDark = state.id.includes('dark')
@@ -103,15 +122,3 @@ export const useTheme = () => {
     isDark
   }
 }
-
-export const withThemeProvider = Component =>
-  component(props => (
-    <>
-      <Component {...props} />
-      <DevToolbar
-        style={{
-          display: 'none'
-        }}
-      />
-    </>
-  ))
