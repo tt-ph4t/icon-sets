@@ -7,6 +7,7 @@ import {capitalCase, sentenceCase} from 'change-case'
 import {findKey, identity, mapValues, range} from 'es-toolkit'
 import {castArray, size} from 'es-toolkit/compat'
 import {compact, filter, join, map, pick, pipe, union} from 'es-toolkit/fp'
+import {reduce} from 'es-toolkit/fp/iterator'
 import mime from 'mime'
 import React from 'react'
 
@@ -39,6 +40,7 @@ import {timeAgo} from '../../../misc/time-ago'
 import {File} from '../../file'
 import {Menu} from '../../menu'
 import {Slot} from '../../slot'
+import {Tabs} from '../../tabs'
 import useSearchTerm from '../use-search-term'
 import Context from './context'
 
@@ -119,22 +121,50 @@ export default Component =>
               {
                 label: 'To',
                 menu: [
-                  ...pipe(
-                    iconQuery.data[buildIcon.key].paths,
-                    Object.entries,
-                    map(([a, b]) => {
-                      const icon = iconQuery.data[buildIcon.key].as(a)
+                  {
+                    label: '@iconify/utils',
+                    popover: () => (
+                      <Tabs.Card
+                        data={pipe(
+                          iconQuery.data[buildIcon.key].paths,
+                          Object.entries,
+                          reduce((a, [b, c]) => {
+                            const icon = iconQuery.data[buildIcon.key].as(b)
 
-                      return {
-                        disabled: !hasValues(icon),
-                        label: a.toUpperCase(),
-                        popover: () => (
-                          <File contents={icon.data} name={b.label} />
-                        )
-                      }
-                    })
-                  ),
-                  'Takumi',
+                            a[b.toUpperCase()] = {
+                              disabled: !hasValues(icon),
+                              render: () => (
+                                <File contents={icon.data} name={c.label} />
+                              )
+                            }
+
+                            return a
+                          }, {})
+                        )}
+                      />
+                    )
+                  },
+                  {
+                    label: '@svgt/core',
+                    popover: () => (
+                      <Tabs.Card
+                        data={pipe(
+                          iconQuery.data[buildIcon.key].to.frameworks,
+                          Object.entries,
+                          reduce((a, [b, c]) => {
+                            a[b] = {
+                              render: () => (
+                                <File contents={c.data} name={c.fileName} />
+                              )
+                            }
+
+                            return a
+                          }, {})
+                        )}
+                      />
+                    )
+                  },
+                  'takumi-js',
                   ...pipe(
                     takumi.formats,
                     Object.entries,
@@ -201,17 +231,6 @@ export default Component =>
                             ...rest
                           }))
                         )
-                    }))
-                  ),
-                  'Components',
-                  ...pipe(
-                    iconQuery.data[buildIcon.key].to.frameworks,
-                    Object.entries,
-                    map(([a, b]) => ({
-                      label: a,
-                      popover: () => (
-                        <File contents={b.data} name={b.fileName} />
-                      )
                     }))
                   )
                 ]
