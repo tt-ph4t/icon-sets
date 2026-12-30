@@ -4,9 +4,19 @@ import {isSafeInteger} from '@sindresorhus/is'
 import {useQuery} from '@tanstack/react-query'
 import {isEqual} from '@ver0/deep-equal'
 import {capitalCase, sentenceCase} from 'change-case'
-import {findKey, identity, mapValues, range} from 'es-toolkit'
+import {findKey, identity, mapValues, noop, range} from 'es-toolkit'
 import {castArray, size} from 'es-toolkit/compat'
-import {compact, filter, join, map, pick, pipe, union} from 'es-toolkit/fp'
+import {
+  compact,
+  filter,
+  flatMapDeep,
+  groupBy,
+  join,
+  map,
+  pick,
+  pipe,
+  union
+} from 'es-toolkit/fp'
 import {reduce} from 'es-toolkit/fp/iterator'
 import mime from 'mime'
 import React from 'react'
@@ -27,6 +37,7 @@ import {
   numbers,
   sizeLabel
 } from '../../../misc'
+import {buildContext} from '../../../misc/build-context'
 import {buildIcon} from '../../../misc/build-icon'
 import {
   DEFAULT_ICON_CUSTOMISATIONS,
@@ -66,19 +77,37 @@ const aaaaaaaaaaaaaaaaaaaaaaaaa = value =>
     filter(Boolean)
   )
 
-const IconSet = component(({prefix}) => {
-  const query = useQuery({
-    ...DEFAULT_QUERY_OPTIONS,
-    select: ({[prefix]: iconSet}) =>
-      iconSet.icons.map(icon => getId(iconSet.prefix, icon))
-  })
+const RelatedIconSets = Object.assign(
+  component(({getKey = noop}) => {
+    const {prefix} = RelatedIconSets.Context.useSelectValue('prefix')
 
-  return (
-    <IconGrid.PopoverStyle>
-      <IconGrid iconIds={query.data} />
-    </IconGrid.PopoverStyle>
-  )
-})
+    const query = useQuery({
+      ...DEFAULT_QUERY_OPTIONS,
+      select: iconSets => {
+        const key = getKey(iconSets[prefix])
+
+        return pipe(
+          iconSets,
+          Object.values,
+          groupBy(a => isEqual(getKey(a), key)),
+          a => a.true,
+          flatMapDeep(a => a.icons.map(b => getId(a.prefix, b)))
+        )
+      }
+    })
+
+    return (
+      <IconGrid.PopoverStyle>
+        <IconGrid iconIds={query.data} />
+      </IconGrid.PopoverStyle>
+    )
+  }),
+  {
+    Context: buildContext({
+      prefix: undefined
+    })
+  }
+)
 
 export default Component =>
   component(({menu, [useRemount.key]: remount, ...props}) => {
@@ -128,445 +157,464 @@ export default Component =>
     )
 
     return (
-      <Menu
-        data={[
-          {
-            label: capitalCase(iconQuery.data.name),
-            menu: [
-              remount.menu,
-              {
-                label: 'To',
-                menu: [
-                  {
-                    label: '@iconify/utils',
-                    popover: () => (
-                      <Tabs.Card
-                        data={pipe(
-                          iconQuery.data[buildIcon.key].paths,
-                          Object.entries,
-                          reduce((a, [b, c]) => {
-                            const icon = iconQuery.data[buildIcon.key].as(b)
+      <RelatedIconSets.Context prefix={iconSetQuery.data.prefix}>
+        <Menu
+          data={[
+            {
+              label: capitalCase(iconQuery.data.name),
+              menu: [
+                remount.menu,
+                {
+                  label: 'To',
+                  menu: [
+                    {
+                      label: '@iconify/utils',
+                      popover: () => (
+                        <Tabs.Card
+                          data={pipe(
+                            iconQuery.data[buildIcon.key].paths,
+                            Object.entries,
+                            reduce((a, [b, c]) => {
+                              const icon = iconQuery.data[buildIcon.key].as(b)
 
-                            a[b.toUpperCase()] = {
-                              disabled: !hasValues(icon),
-                              render: () => (
-                                <File content={icon.data} name={c.label} />
-                              )
-                            }
-
-                            return a
-                          }, {})
-                        )}
-                      />
-                    )
-                  },
-                  {
-                    label: '@svgt/core',
-                    popover: () => (
-                      <Tabs.Card
-                        data={pipe(
-                          iconQuery.data[buildIcon.key].to.frameworks,
-                          Object.entries,
-                          reduce((a, [b, c]) => {
-                            a[b] = {
-                              render: () => (
-                                <File content={c.data} name={c.fileName} />
-                              )
-                            }
-
-                            return a
-                          }, {})
-                        )}
-                      />
-                    )
-                  },
-                  'takumi-js',
-                  ...pipe(
-                    takumi.formats,
-                    Object.entries,
-                    map(([a, b]) => ({
-                      label: a.toUpperCase(),
-                      menu:
-                        b &&
-                        pipe(
-                          [
-                            {
-                              label: 'View',
-                              onClick: openInNewTab.objectURL
-                            },
-                            ClipboardItem.supports(b) && {
-                              label: 'Copy',
-                              onClick: async value => {
-                                await copy(value, {
-                                  format: b
-                                })
-                              }
-                            },
-                            {
-                              label: 'Download',
-                              onClick: async data => {
-                                await fileSaver(
-                                  data,
-                                  getIconFilePaths(iconQuery.data, a).label
+                              a[b.toUpperCase()] = {
+                                disabled: !hasValues(icon),
+                                render: () => (
+                                  <File content={icon.data} name={c.label} />
                                 )
                               }
-                            }
-                          ],
-                          compact(), // ?
-                          map(({onClick, ...rest}) => ({
-                            onClick: async () => {
-                              pipe(
-                                await takumi(
-                                  (a === 'jpeg' && !iconQuery.data.palette
-                                    ? React.cloneElement
-                                    : identity)(
-                                    iconQuery.data[buildIcon.key].to.react,
-                                    mergeProps(
-                                      iconQuery.data[buildIcon.key].to.react
-                                        .props,
-                                      {
-                                        style: {
-                                          backgroundColor: 'white'
+
+                              return a
+                            }, {})
+                          )}
+                        />
+                      )
+                    },
+                    {
+                      label: '@svgt/core',
+                      popover: () => (
+                        <Tabs.Card
+                          data={pipe(
+                            iconQuery.data[buildIcon.key].to.frameworks,
+                            Object.entries,
+                            reduce((a, [b, c]) => {
+                              a[b] = {
+                                render: () => (
+                                  <File content={c.data} name={c.fileName} />
+                                )
+                              }
+
+                              return a
+                            }, {})
+                          )}
+                        />
+                      )
+                    },
+                    'takumi-js',
+                    ...pipe(
+                      takumi.formats,
+                      Object.entries,
+                      map(([a, b]) => ({
+                        label: a.toUpperCase(),
+                        menu:
+                          b &&
+                          pipe(
+                            [
+                              {
+                                label: 'View',
+                                onClick: openInNewTab.objectURL
+                              },
+                              ClipboardItem.supports(b) && {
+                                label: 'Copy',
+                                onClick: async value => {
+                                  await copy(value, {
+                                    format: b
+                                  })
+                                }
+                              },
+                              {
+                                label: 'Download',
+                                onClick: async data => {
+                                  await fileSaver(
+                                    data,
+                                    getIconFilePaths(iconQuery.data, a).label
+                                  )
+                                }
+                              }
+                            ],
+                            compact(), // ?
+                            map(({onClick, ...rest}) => ({
+                              onClick: async () => {
+                                pipe(
+                                  await takumi(
+                                    (a === 'jpeg' && !iconQuery.data.palette
+                                      ? React.cloneElement
+                                      : identity)(
+                                      iconQuery.data[buildIcon.key].to.react,
+                                      mergeProps(
+                                        iconQuery.data[buildIcon.key].to.react
+                                          .props,
+                                        {
+                                          style: {
+                                            backgroundColor: 'white'
+                                          }
                                         }
-                                      }
-                                    )
+                                      )
+                                    ),
+                                    {
+                                      ...iconSize,
+                                      format: a
+                                    }
                                   ),
-                                  {
-                                    ...iconSize,
-                                    format: a
-                                  }
-                                ),
-                                castArray,
-                                blobParts =>
-                                  new Blob(blobParts, {
-                                    type: mime.getType(a)
-                                  }),
-                                onClick
-                              )
-                            },
-                            ...rest
-                          }))
-                        )
-                    }))
-                  )
-                ]
-              },
-              {
-                label: 'Customisation',
-                menu: [
-                  'Rotate',
-                  ...rotate.values.map(value => ({
-                    checked: value === iconCustomisations.rotate,
-                    label: `${value * rotate.step}deg`,
-                    onClick: () => {
-                      customizedIcons.set(context.iconId, () => ({
-                        rotate: value
+                                  castArray,
+                                  blobParts =>
+                                    new Blob(blobParts, {
+                                      type: mime.getType(a)
+                                    }),
+                                  onClick
+                                )
+                              },
+                              ...rest
+                            }))
+                          )
                       }))
-                    }
-                  })),
-                  'Flip',
-                  ...pipe(
-                    flipDirections,
-                    Object.entries,
-                    map(([flipDirection, label]) => {
-                      const checked = iconCustomisations[flipDirection]
-
-                      return {
-                        checked,
-                        label,
-                        onClick: () => {
-                          customizedIcons.set(context.iconId, () => ({
-                            [flipDirection]: !checked
-                          }))
-                        }
+                    )
+                  ]
+                },
+                {
+                  label: 'Customisation',
+                  menu: [
+                    'Rotate',
+                    ...rotate.values.map(value => ({
+                      checked: value === iconCustomisations.rotate,
+                      label: `${value * rotate.step}deg`,
+                      onClick: () => {
+                        customizedIcons.set(context.iconId, () => ({
+                          rotate: value
+                        }))
                       }
-                    })
-                  ),
-                  'More',
-                  {
-                    label: 'Restart animations', // ?
-                    onClick: () => {
-                      customizedIcons.set(context.iconId, () => ({
-                        wrapSvgContentStart: `<!-- ${crypto.randomUUID()} -->`
-                      }))
-                    }
-                  },
-                  {
-                    disabled: true,
-                    label: 'Color'
-                  },
-                  {
-                    label: 'Reset',
-                    onClick: () => {
-                      customizedIcons.delete(context.iconId)
-                    }
-                  }
-                ]
-              },
-              'Favorite',
-              ...pipe(
-                useFavoritedIcons.actions,
-                Object.entries,
-                map(([a, b]) => ({
-                  label: b,
-                  onClick: () => {
-                    favoritedIcons[a](context.iconId)
-                  }
-                }))
-              ),
-              ...castArray(menu)
-            ]
-          },
-          true,
-          'Info',
-          {
-            description: iconSetQuery.data.name,
-            label: 'Set name',
-            onClick: () => {
-              prompt(iconSetQuery.data.prefix, iconSetQuery.data.name)
-            },
-            popover: () => <IconSet prefix={iconSetQuery.data.prefix} />
-          },
-          {
-            description: iconSetQuery.data.author.name,
-            label: 'Author',
-            onClick: () => {
-              prompt(
-                iconSetQuery.data.author.url,
-                iconSetQuery.data.author.name
-              )
-            }
-          },
-          {
-            description: iconSetQuery.data.category,
-            icon: 'tag',
-            label: 'Category'
-          },
-          {
-            description: iconSetQuery.data.license.spdx,
-            label: 'License',
-            onClick: () => {
-              prompt(
-                iconSetQuery.data.license.url,
-                `${iconSetQuery.data.license.name}${iconSetQuery.data.license.osiApproved ? ' (OSI)' : ''}`
-              )
-            }
-          },
-          'Specs',
-          {
-            description: iconSetQuery.data.grid,
-            label: 'Grid'
-          },
-          {
-            description: sizeLabel(iconSize),
-            icon: 'symbol-ruler',
-            label: 'Size',
-            menu: [
-              {
-                checked: isDefaultIconSizeCustomisations,
-                disabled: isDefaultIconSizeCustomisations,
-                label: 'Default',
-                onClick: () => {
-                  customizedIcons.set(
-                    context.iconId,
-                    () => defaultIconSizeCustomisations
-                  )
-                }
-              },
-              {
-                label: 'Set',
-                onClick: () => {
-                  const value = aaaaaaaaaaaaaaaaaaaaaaaaa(
-                    numbers(prompt(undefined, sizeLabel(iconSize)), {
-                      splitter: /[,\sx]+/u
-                    })
-                  )
+                    })),
+                    'Flip',
+                    ...pipe(
+                      flipDirections,
+                      Object.entries,
+                      map(([flipDirection, label]) => {
+                        const checked = iconCustomisations[flipDirection]
 
-                  if (hasValues(value)) {
-                    const size = {
-                      height: value[1] ?? iconSize.height,
-                      width: value[0] ?? iconSize.width
-                    }
-
-                    if (!isEqual(size, iconSize))
-                      customizedIcons.set(context.iconId, () => size)
-                  }
-                }
-              },
-              {
-                label: 'Scale',
-                onClick: () => {
-                  const [scale] = aaaaaaaaaaaaaaaaaaaaaaaaa(
-                    numbers(prompt(undefined, 1), {
-                      splitter: ' '
-                    })
-                  )
-
-                  if (hasValues(scale))
-                    customizedIcons.set(context.iconId, () => {
-                      const a = mapValues(iconSize, a => a * scale)
-
-                      if (Object.values(a).every(isSafeInteger)) return a
-                    })
-                }
-              }
-            ]
-          },
-          {
-            description: findKey(
-              iconSetQuery.data.chars,
-              iconName => iconName === iconQuery.data.name
-            ),
-            label: 'Character',
-            get onClick() {
-              return () => {
-                prompt(capitalCase(iconQuery.data.name), this.description)
-              }
-            }
-          },
-          'Misc',
-          {
-            description: iconAliases.length,
-            label: 'Alias',
-            menu: iconAliases.flatMap(iconAlias => [
-              capitalCase(iconAlias),
-              {
-                label: 'View',
-                onClick: () => {
-                  prompt(undefined, iconAlias)
-                }
-              },
-              {
-                label: 'Search',
-                onClick: () => {
-                  searchTerm.set(iconAlias)
-                }
-              }
-            ])
-          },
-          {
-            description: size(iconQuery.data[buildIcon.key].idCases),
-            label: 'ID cases',
-            popover: () => (
-              <File
-                content={pipe(
-                  iconQuery.data[buildIcon.key].idCases,
-                  Object.entries,
-                  map(([a, b]) => `# ${sentenceCase(a)}\n${b}`),
-                  join('\n\n')
-                )}
-              />
-            )
-          },
-          {
-            description: iconSetQuery.data.version,
-            label: 'Version'
-          },
-          {
-            description: timeAgo.unix(iconSetQuery.data.lastModified),
-            icon: 'history',
-            label: 'Last modified',
-            onClick: () => {
-              prompt('Unix time', iconSetQuery.data.lastModified)
-            }
-          },
-          {
-            description: context.index + 1,
-            label: 'Order'
-          },
-          {
-            label: 'Iconify API',
-            popover: () => (
-              <File
-                content={pipe(
-                  {
-                    CSS: () => {
-                      const url = new URL(
-                        `${ICONIFY_API_URLS[0]}/${iconSetQuery.data.prefix}.css?icons=${iconQuery.data.name}`
-                      )
-
-                      url.searchParams.set(
-                        'color',
-                        globalIconCustomisations.color
-                      )
-
-                      return url
-                    },
-                    JSON: () => {
-                      const url = new URL(
-                        `${ICONIFY_API_URLS[0]}/${iconSetQuery.data.prefix}.json?icons=${iconQuery.data.name}`
-                      )
-
-                      url.searchParams.set('pretty', true)
-
-                      return url
-                    },
-                    SVG: () => {
-                      const url = new URL(
-                        `${ICONIFY_API_URLS[0]}/${iconSetQuery.data.prefix}/${iconQuery.data.name}.svg`
-                      )
-
-                      url.searchParams.set(
-                        'color',
-                        globalIconCustomisations.color
-                      )
-
-                      mapValues(iconSize, (a, b) => {
-                        url.searchParams.set(b, a)
+                        return {
+                          checked,
+                          label,
+                          onClick: () => {
+                            customizedIcons.set(context.iconId, () => ({
+                              [flipDirection]: !checked
+                            }))
+                          }
+                        }
                       })
-
-                      url.searchParams.set(
-                        'flip',
-                        pipe(
-                          iconCustomisations,
-                          pipe(flipDirections, Object.keys, pick),
-                          Object.entries,
-                          map(([a, b]) => b && flipDirections[a]),
-                          compact(),
-                          String,
-                          a => a.toLowerCase()
-                        )
-                      )
-
-                      url.searchParams.set('rotate', iconCustomisations.rotate)
-
-                      url.searchParams.set('box', true)
-
-                      return url
+                    ),
+                    'More',
+                    {
+                      label: 'Restart animations', // ?
+                      onClick: () => {
+                        customizedIcons.set(context.iconId, () => ({
+                          wrapSvgContentStart: `<!-- ${crypto.randomUUID()} -->`
+                        }))
+                      }
+                    },
+                    {
+                      disabled: true,
+                      label: 'Color'
+                    },
+                    {
+                      label: 'Reset',
+                      onClick: () => {
+                        customizedIcons.delete(context.iconId)
+                      }
                     }
-                  },
+                  ]
+                },
+                'Favorite',
+                ...pipe(
+                  useFavoritedIcons.actions,
                   Object.entries,
-                  map(
-                    ([a, b]) =>
-                      `# ${a}\n${pipe(
-                        ICONIFY_API_URLS,
-                        map(a => {
-                          const url = b()
+                  map(([a, b]) => ({
+                    label: b,
+                    onClick: () => {
+                      favoritedIcons[a](context.iconId)
+                    }
+                  }))
+                ),
+                ...castArray(menu)
+              ]
+            },
+            true,
+            'Info',
+            {
+              description: iconSetQuery.data.name,
+              label: 'Set name',
+              onClick: () => {
+                prompt(iconSetQuery.data.prefix, iconSetQuery.data.name)
+              },
+              popover: () => (
+                <RelatedIconSets getKey={iconSet => iconSet.prefix} />
+              )
+            },
+            {
+              description: iconSetQuery.data.author.name,
+              label: 'Author',
+              onClick: () => {
+                prompt(
+                  iconSetQuery.data.author.url,
+                  iconSetQuery.data.author.name
+                )
+              },
+              popover: () => (
+                <RelatedIconSets getKey={iconSet => iconSet.author} />
+              )
+            },
+            {
+              description: iconSetQuery.data.category,
+              icon: 'tag',
+              label: 'Category',
+              popover: () => (
+                <RelatedIconSets getKey={iconSet => iconSet.category} />
+              )
+            },
+            {
+              description: iconSetQuery.data.license.spdx,
+              label: 'License',
+              onClick: () => {
+                prompt(
+                  iconSetQuery.data.license.url,
+                  `${iconSetQuery.data.license.name}${iconSetQuery.data.license.osiApproved ? ' (OSI)' : ''}`
+                )
+              },
+              popover: () => (
+                <RelatedIconSets getKey={iconSet => iconSet.license.spdx} />
+              )
+            },
+            'Specs',
+            {
+              description: iconSetQuery.data.grid,
+              label: 'Grid',
+              popover: () => (
+                <RelatedIconSets getKey={iconSet => iconSet.grid} />
+              )
+            },
+            {
+              description: sizeLabel(iconSize),
+              icon: 'symbol-ruler',
+              label: 'Size',
+              menu: [
+                {
+                  checked: isDefaultIconSizeCustomisations,
+                  disabled: isDefaultIconSizeCustomisations,
+                  label: 'Default',
+                  onClick: () => {
+                    customizedIcons.set(
+                      context.iconId,
+                      () => defaultIconSizeCustomisations
+                    )
+                  }
+                },
+                {
+                  label: 'Set',
+                  onClick: () => {
+                    const value = aaaaaaaaaaaaaaaaaaaaaaaaa(
+                      numbers(prompt(undefined, sizeLabel(iconSize)), {
+                        splitter: /[,\sx]+/u
+                      })
+                    )
 
-                          url.hostname = new URL(a).hostname
+                    if (hasValues(value)) {
+                      const size = {
+                        height: value[1] ?? iconSize.height,
+                        width: value[0] ?? iconSize.width
+                      }
 
-                          return url
-                        }),
-                        join('\n')
-                      )}`
-                  ),
-                  join('\n\n'),
-                  a => `# https://iconify.design/docs/api\n\n${a}`
-                )}
-              />
-            )
-          }
-        ]}
-        render={
-          <Slot
-            style={{
-              position: 'relative'
-            }}
-          />
-        }>
-        <div {...props}>
-          <Component />
-        </div>
-      </Menu>
+                      if (!isEqual(size, iconSize))
+                        customizedIcons.set(context.iconId, () => size)
+                    }
+                  }
+                },
+                {
+                  label: 'Scale',
+                  onClick: () => {
+                    const [scale] = aaaaaaaaaaaaaaaaaaaaaaaaa(
+                      numbers(prompt(undefined, 1), {
+                        splitter: ' '
+                      })
+                    )
+
+                    if (hasValues(scale))
+                      customizedIcons.set(context.iconId, () => {
+                        const a = mapValues(iconSize, a => a * scale)
+
+                        if (Object.values(a).every(isSafeInteger)) return a
+                      })
+                  }
+                }
+              ]
+            },
+            {
+              description: findKey(
+                iconSetQuery.data.chars,
+                iconName => iconName === iconQuery.data.name
+              ),
+              label: 'Character',
+              get onClick() {
+                return () => {
+                  prompt(capitalCase(iconQuery.data.name), this.description)
+                }
+              }
+            },
+            'Misc',
+            {
+              description: iconAliases.length,
+              label: 'Alias',
+              menu: iconAliases.flatMap(iconAlias => [
+                capitalCase(iconAlias),
+                {
+                  label: 'View',
+                  onClick: () => {
+                    prompt(undefined, iconAlias)
+                  }
+                },
+                {
+                  label: 'Search',
+                  onClick: () => {
+                    searchTerm.set(iconAlias)
+                  }
+                }
+              ])
+            },
+            {
+              description: size(iconQuery.data[buildIcon.key].idCases),
+              label: 'ID cases',
+              popover: () => (
+                <File
+                  content={pipe(
+                    iconQuery.data[buildIcon.key].idCases,
+                    Object.entries,
+                    map(([a, b]) => `# ${sentenceCase(a)}\n${b}`),
+                    join('\n\n')
+                  )}
+                />
+              )
+            },
+            {
+              description: iconSetQuery.data.version,
+              label: 'Version'
+            },
+            {
+              description: timeAgo.unix(iconSetQuery.data.lastModified),
+              icon: 'history',
+              label: 'Last modified',
+              onClick: () => {
+                prompt('Unix time', iconSetQuery.data.lastModified)
+              }
+            },
+            {
+              description: context.index + 1,
+              label: 'Order'
+            },
+            {
+              label: 'Iconify API',
+              popover: () => (
+                <File
+                  content={pipe(
+                    {
+                      CSS: () => {
+                        const url = new URL(
+                          `${ICONIFY_API_URLS[0]}/${iconSetQuery.data.prefix}.css?icons=${iconQuery.data.name}`
+                        )
+
+                        url.searchParams.set(
+                          'color',
+                          globalIconCustomisations.color
+                        )
+
+                        return url
+                      },
+                      JSON: () => {
+                        const url = new URL(
+                          `${ICONIFY_API_URLS[0]}/${iconSetQuery.data.prefix}.json?icons=${iconQuery.data.name}`
+                        )
+
+                        url.searchParams.set('pretty', true)
+
+                        return url
+                      },
+                      SVG: () => {
+                        const url = new URL(
+                          `${ICONIFY_API_URLS[0]}/${iconSetQuery.data.prefix}/${iconQuery.data.name}.svg`
+                        )
+
+                        url.searchParams.set(
+                          'color',
+                          globalIconCustomisations.color
+                        )
+
+                        mapValues(iconSize, (a, b) => {
+                          url.searchParams.set(b, a)
+                        })
+
+                        url.searchParams.set(
+                          'flip',
+                          pipe(
+                            iconCustomisations,
+                            pipe(flipDirections, Object.keys, pick),
+                            Object.entries,
+                            map(([a, b]) => b && flipDirections[a]),
+                            compact(),
+                            String,
+                            a => a.toLowerCase()
+                          )
+                        )
+
+                        url.searchParams.set(
+                          'rotate',
+                          iconCustomisations.rotate
+                        )
+
+                        url.searchParams.set('box', true)
+
+                        return url
+                      }
+                    },
+                    Object.entries,
+                    map(
+                      ([a, b]) =>
+                        `# ${a}\n${pipe(
+                          ICONIFY_API_URLS,
+                          map(a => {
+                            const url = b()
+
+                            url.hostname = new URL(a).hostname
+
+                            return url
+                          }),
+                          join('\n')
+                        )}`
+                    ),
+                    join('\n\n'),
+                    a => `# https://iconify.design/docs/api\n\n${a}`
+                  )}
+                />
+              )
+            }
+          ]}
+          render={
+            <Slot
+              style={{
+                position: 'relative'
+              }}
+            />
+          }>
+          <div {...props}>
+            <Component />
+          </div>
+        </Menu>
+      </RelatedIconSets.Context>
     )
   })
