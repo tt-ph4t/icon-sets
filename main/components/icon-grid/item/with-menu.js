@@ -11,6 +11,7 @@ import {reduce} from 'es-toolkit/fp/iterator'
 import mime from 'mime'
 import React from 'react'
 
+import {IconGrid} from '../'
 import {component} from '../../../hocs'
 import {useCallback} from '../../../hooks/use-callback'
 import {useCustomizedIcons} from '../../../hooks/use-customized-icons'
@@ -33,6 +34,7 @@ import {
   EMPTY,
   ICONIFY_API_URLS
 } from '../../../misc/constants'
+import {getId} from '../../../misc/get-id'
 import {openInNewTab} from '../../../misc/open-in-new-tab'
 import {stringToIcon} from '../../../misc/string-to-icon'
 import {takumi} from '../../../misc/takumi'
@@ -63,6 +65,20 @@ const aaaaaaaaaaaaaaaaaaaaaaaaa = value =>
     map(Math.abs),
     filter(Boolean)
   )
+
+const IconSet = component(({prefix}) => {
+  const query = useQuery({
+    ...DEFAULT_QUERY_OPTIONS,
+    select: ({[prefix]: iconSet}) =>
+      iconSet.icons.map(icon => getId(iconSet.prefix, icon))
+  })
+
+  return (
+    <IconGrid.PopoverStyle>
+      <IconGrid iconIds={query.data} />
+    </IconGrid.PopoverStyle>
+  )
+})
 
 export default Component =>
   component(({menu, [useRemount.key]: remount, ...props}) => {
@@ -134,7 +150,7 @@ export default Component =>
                             a[b.toUpperCase()] = {
                               disabled: !hasValues(icon),
                               render: () => (
-                                <File contents={icon.data} name={c.label} />
+                                <File content={icon.data} name={c.label} />
                               )
                             }
 
@@ -154,7 +170,7 @@ export default Component =>
                           reduce((a, [b, c]) => {
                             a[b] = {
                               render: () => (
-                                <File contents={c.data} name={c.fileName} />
+                                <File content={c.data} name={c.fileName} />
                               )
                             }
 
@@ -308,7 +324,8 @@ export default Component =>
             label: 'Set name',
             onClick: () => {
               prompt(iconSetQuery.data.prefix, iconSetQuery.data.name)
-            }
+            },
+            popover: () => <IconSet prefix={iconSetQuery.data.prefix} />
           },
           {
             description: iconSetQuery.data.author.name,
@@ -432,7 +449,7 @@ export default Component =>
             label: 'ID cases',
             popover: () => (
               <File
-                contents={pipe(
+                content={pipe(
                   iconQuery.data[buildIcon.key].idCases,
                   Object.entries,
                   map(([a, b]) => `# ${sentenceCase(a)}\n${b}`),
@@ -461,7 +478,7 @@ export default Component =>
             label: 'Iconify API',
             popover: () => (
               <File
-                contents={pipe(
+                content={pipe(
                   {
                     CSS: () => {
                       const url = new URL(

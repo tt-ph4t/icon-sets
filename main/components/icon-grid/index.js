@@ -23,6 +23,7 @@ import {
 import {reverse} from 'es-toolkit/compat'
 import {map, pipe} from 'es-toolkit/fp'
 import {sort} from 'fast-sort'
+import root from 'react-shadow'
 
 import {component} from '../../hocs'
 import {useEffect} from '../../hooks/use-effect'
@@ -30,11 +31,12 @@ import {useFavoritedIcons} from '../../hooks/use-favorited-icons'
 import {useMemo} from '../../hooks/use-memo'
 import {useRemount} from '../../hooks/use-remount'
 import {filterValidIconIds, hasValues, validateIconId} from '../../misc'
-import {SORT_DIRECTIONS} from '../../misc/constants'
+import {SORT_DIRECTIONS, THEME} from '../../misc/constants'
 import {pluralize} from '../../misc/pluralize'
 import {prettyBytes} from '../../misc/pretty-bytes'
 import {Button} from '../button'
 import {Menu} from '../menu'
+import {Slot} from '../slot'
 import Grid from './grid'
 import Item from './item'
 import Search from './search'
@@ -223,6 +225,16 @@ export const IconGrid = Object.assign(
     })
   ),
   {
+    PopoverStyle: component(props => (
+      <Slot
+        style={{
+          ...THEME.CARD_STYLE,
+          height: 350,
+          width: 500
+        }}>
+        <root.div {...props} />
+      </Slot>
+    )),
     Search
   }
 )

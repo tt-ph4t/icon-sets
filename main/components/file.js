@@ -166,64 +166,66 @@ const Theme = Object.assign(
 
 const defaultName = 'md'
 
-export const File = component(({contents, name = defaultName, ...props}) => {
-  const theme = useTheme()
-  const {theme: _theme} = useStore().useSelectValue('theme')
+export const File = component(
+  ({content, contents = content, name = defaultName, ...props}) => {
+    const theme = useTheme()
+    const {theme: _theme} = useStore().useSelectValue('theme')
 
-  const blob = useMemo(
-    () =>
-      pipe(
-        contents,
-        castArray,
-        a =>
-          new Blob(a, {
-            type: mime.getType(name)
-          })
-      ),
-    [contents]
-  )
+    const blob = useMemo(
+      () =>
+        pipe(
+          contents,
+          castArray,
+          a =>
+            new Blob(a, {
+              type: mime.getType(name)
+            })
+        ),
+      [contents]
+    )
 
-  return (
-    <div
-      style={{
-        position: 'relative',
-        width: 'fit-content'
-      }}>
-      <Slot style={style}>
-        <PierreFile
-          file={{
-            contents,
-            name,
-            ...props
-          }}
-          options={{
-            disableFileHeader: true,
-            theme: _theme,
-            themeType: theme.colorMode
-          }}
-        />
-      </Slot>
+    return (
       <div
         style={{
-          display: 'flex',
-          insetInline: 0,
-          justifyContent: 'space-between',
-          position: 'absolute',
-          top: 0
+          position: 'relative',
+          width: 'fit-content'
         }}>
-        <VscodeToolbarContainer>
-          <Clipboard value={contents} />
-          <ToolbarButton
-            disabled={name === defaultName}
-            icon='download'
-            onClick={async () => {
-              await fileSaver(blob, name)
-            }}>
-            {prettyBytes(blob)}
-          </ToolbarButton>
-        </VscodeToolbarContainer>
-        <Theme />
+        <Slot style={style}>
+          <PierreFile
+            file={{
+              contents,
+              name,
+              ...props
+            }}
+            options={{
+              disableFileHeader: true,
+              theme: _theme,
+              themeType: theme.colorMode
+            }}
+          />
+        </Slot>
+        <div
+          style={{
+            display: 'flex',
+            insetInline: 0,
+            justifyContent: 'space-between',
+            position: 'absolute',
+            top: 0
+          }}>
+          <VscodeToolbarContainer>
+            <Clipboard value={contents} />
+            <ToolbarButton
+              disabled={name === defaultName}
+              icon='download'
+              onClick={async () => {
+                await fileSaver(blob, name)
+              }}>
+              {prettyBytes(blob)}
+            </ToolbarButton>
+          </VscodeToolbarContainer>
+          <Theme />
+        </div>
       </div>
-    </div>
-  )
-})
+    )
+  }
+)

@@ -10,7 +10,7 @@ import filters from './filters'
 import {useStore} from './misc'
 import Navigator from './navigator'
 
-const AllIcons = component(props => {
+const Default = component(props => {
   const {selectedIconSetPrefixes} = useStore().useSelectValue(
     'selectedIconSetPrefixes'
   )
@@ -36,17 +36,24 @@ const AllIcons = component(props => {
   )
 })
 
-export default component(props => {
+const Init = component(() => {
   const store = useStore()
 
   useQuery({
     ...DEFAULT_QUERY_OPTIONS,
     select: useCallback(iconSets => {
-      store.set(({draft}) => {
-        draft.selectedIconSetPrefixes = Object.keys(iconSets)
+      pipe(iconSets, Object.keys, a => {
+        store.set(({draft}) => {
+          draft.selectedIconSetPrefixes = a
+        })
       })
     })
   })
-
-  return <AllIcons {...props} />
 })
+
+export default component(props => (
+  <>
+    <Init />
+    <Default {...props} />
+  </>
+))
