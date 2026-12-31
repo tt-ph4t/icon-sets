@@ -43,6 +43,7 @@ import {
   DEFAULT_ICON_CUSTOMISATIONS,
   DEFAULT_QUERY_OPTIONS,
   EMPTY,
+  ICON_SET_GROUPS,
   ICONIFY_API_URLS
 } from '../../../misc/constants'
 import {getId} from '../../../misc/get-id'
@@ -368,16 +369,14 @@ export default Component =>
                   iconSetQuery.data.author.name
                 )
               },
-              popover: () => (
-                <RelatedIconSets getKey={iconSet => iconSet.author} />
-              )
+              popover: () => <RelatedIconSets getKey={ICON_SET_GROUPS.Author} />
             },
             {
               description: iconSetQuery.data.category,
               icon: 'tag',
               label: 'Category',
               popover: () => (
-                <RelatedIconSets getKey={iconSet => iconSet.category} />
+                <RelatedIconSets getKey={ICON_SET_GROUPS.Category} />
               )
             },
             {
@@ -390,16 +389,14 @@ export default Component =>
                 )
               },
               popover: () => (
-                <RelatedIconSets getKey={iconSet => iconSet.license.spdx} />
+                <RelatedIconSets getKey={ICON_SET_GROUPS.License} />
               )
             },
             'Specs',
             {
               description: iconSetQuery.data.grid,
               label: 'Grid',
-              popover: () => (
-                <RelatedIconSets getKey={iconSet => iconSet.grid} />
-              )
+              popover: () => <RelatedIconSets getKey={ICON_SET_GROUPS.Grid} />
             },
             {
               description: sizeLabel(iconSize),

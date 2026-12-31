@@ -1,6 +1,6 @@
 import {useQuery} from '@tanstack/react-query'
 import {VscodeToolbarContainer} from '@vscode-elements/react-elements'
-import {intersection, mapValues, union, without} from 'es-toolkit'
+import {intersection, mapKeys, mapValues, union, without} from 'es-toolkit'
 import {size} from 'es-toolkit/compat'
 import {flatMapDeep, groupBy, map, pipe, uniq} from 'es-toolkit/fp'
 import {reduce} from 'es-toolkit/fp/iterator'
@@ -10,7 +10,11 @@ import {ToolbarButton} from '../../../components/toolbar-button'
 import {Tree} from '../../../components/tree'
 import {component} from '../../../hocs'
 import {useCallback} from '../../../hooks/use-callback'
-import {DEFAULT_QUERY_OPTIONS, EMPTY} from '../../../misc/constants'
+import {
+  DEFAULT_QUERY_OPTIONS,
+  EMPTY,
+  ICON_SET_GROUPS
+} from '../../../misc/constants'
 import {pluralize} from '../../../misc/pluralize'
 import {isFiltered, useStore} from '../misc'
 
@@ -21,16 +25,8 @@ const queryOptions = {
       groups: pipe(
         mapValues(
           {
-            ...mapValues(
-              {
-                author: iconSet => iconSet.author.name,
-                category: iconSet => iconSet.category,
-                grid: iconSet => iconSet.grid,
-                license: iconSet => iconSet.license.spdx,
-                palette: iconSet =>
-                  iconSet.palette ? 'Multiple colors' : 'Monotone'
-              },
-              a => pipe(iconSets, Object.values, groupBy(a))
+            ...mapValues(ICON_SET_GROUPS, a =>
+              pipe(iconSets, Object.values, groupBy(a))
             ),
             ...mapValues(
               {
@@ -71,6 +67,7 @@ const queryOptions = {
               Object.fromEntries
             )
         ),
+        a => mapKeys(a, (...[, a]) => a.toLowerCase()),
         Object.entries,
         a => sort(a).asc(([, a]) => size(a)),
         Object.fromEntries

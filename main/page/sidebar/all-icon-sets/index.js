@@ -6,7 +6,7 @@ import {sort} from 'fast-sort'
 import {Collapsible} from '../../../components/collapsible'
 import {component} from '../../../hocs'
 import {useState} from '../../../hooks/use-state'
-import {DEFAULT_QUERY_OPTIONS} from '../../../misc/constants'
+import {DEFAULT_QUERY_OPTIONS, ICON_SET_GROUPS} from '../../../misc/constants'
 import {pluralize} from '../../../misc/pluralize'
 import collapsibleList from '../collapsible-list'
 import IconSet from './icon-set'
@@ -19,7 +19,7 @@ const queryOptions = {
     const categories = pipe(
       iconSets,
       Object.values,
-      groupBy(iconSet => iconSet.category),
+      groupBy(ICON_SET_GROUPS.Category),
       a =>
         mapValues(a, iconSets =>
           iconSets.map(iconSet => ({

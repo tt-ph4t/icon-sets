@@ -105,3 +105,12 @@ export const THEME = deepFreeze({
     },
   DEFAULT_COLOR_SCHEME: 'light'
 })
+
+export const ICON_SET_GROUPS = deepFreeze({
+  Author: iconSet => iconSet.author,
+  Author: iconSet => iconSet.author.name,
+  Category: iconSet => iconSet.category,
+  Grid: iconSet => iconSet.grid,
+  License: iconSet => iconSet.license.spdx,
+  Palette: iconSet => (iconSet.palette ? 'Multiple colors' : 'Monotone')
+})

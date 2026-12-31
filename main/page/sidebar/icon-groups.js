@@ -9,19 +9,16 @@ import {Collapsible} from '../../components/collapsible'
 import {IconGrid} from '../../components/icon-grid'
 import {component} from '../../hocs'
 import {useState} from '../../hooks/use-state'
-import {DEFAULT_QUERY_OPTIONS, ID_SEPARATOR} from '../../misc/constants'
+import {
+  DEFAULT_QUERY_OPTIONS,
+  ICON_SET_GROUPS,
+  ID_SEPARATOR
+} from '../../misc/constants'
 import {getId} from '../../misc/get-id'
 import {pluralize} from '../../misc/pluralize'
 import collapsibleList from './collapsible-list'
 
 const CollapsibleList = collapsibleList()
-
-const groupSelectors = {
-  Author: iconSet => iconSet.author.name,
-  Category: iconSet => iconSet.category,
-  Grid: iconSet => iconSet.grid,
-  License: iconSet => iconSet.license.spdx
-}
 
 const queryOptions = {
   ...DEFAULT_QUERY_OPTIONS,
@@ -48,7 +45,7 @@ const queryOptions = {
             return iconId
           }),
           iconIds => {
-            mapValues(groupSelectors, (a, b) => {
+            mapValues(ICON_SET_GROUPS, (a, b) => {
               set(b, a(iconSet), iconIds)
             })
 
