@@ -30,7 +30,7 @@ const PacerProviderProps = {
 export default Component =>
   component(props => (
     <PacerProvider {...PacerProviderProps}>
-      <QueryClientProvider client={QUERY_CLIENT.GLOBAL}>
+      <QueryClientProvider client={QUERY_CLIENT}>
         <HotkeysProvider>
           <Component {...props} />
         </HotkeysProvider>

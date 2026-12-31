@@ -23,10 +23,7 @@ export const ICON_CACHE = new LRUCache({
   max: 1e3
 })
 
-export const QUERY_CLIENT = {
-  GLOBAL: new QueryClient(),
-  MISC: new QueryClient()
-}
+export const QUERY_CLIENT = new QueryClient()
 
 export const QUERY_CLIENT_MENU = deepFreeze({
   refetchQueries: 'Refetch',
@@ -102,8 +99,7 @@ export const THEME = deepFreeze({
       FOREGROUND: 'var(--vscode-foreground)',
       PRIMARY: 'var(--vscode-inputOption-activeBorder)',
       WARNING: 'var(--vscode-activityWarningBadge-background)'
-    },
-  DEFAULT_COLOR_SCHEME: 'light'
+    }
 })
 
 export const ICON_SET_GROUPS = deepFreeze({

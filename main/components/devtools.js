@@ -2,29 +2,19 @@ import {TanStackDevtools} from '@tanstack/react-devtools'
 import {hotkeysDevtoolsPlugin} from '@tanstack/react-hotkeys-devtools'
 import {pacerDevtoolsPlugin} from '@tanstack/react-pacer-devtools'
 import {ReactQueryDevtoolsPanel} from '@tanstack/react-query-devtools/build/modern/production.js'
-import {map, pipe} from 'es-toolkit/fp'
 
 import {component} from '../hocs'
 import {useSettings} from '../hooks/use-settings'
-import {QUERY_CLIENT, THEME} from '../misc/constants'
+import {QUERY_CLIENT} from '../misc/constants'
 import {Slot} from './slot'
 import {ToolbarButton} from './toolbar-button'
 
 const TanStackDevtoolsProps = {
   plugins: [
-    ...pipe(
-      QUERY_CLIENT,
-      Object.entries,
-      map(([a, b]) => ({
-        name: `TanStack Query (${a})`,
-        render: (
-          <ReactQueryDevtoolsPanel
-            client={b}
-            theme={THEME.DEFAULT_COLOR_SCHEME}
-          />
-        )
-      }))
-    ),
+    {
+      name: 'TanStack Query',
+      render: <ReactQueryDevtoolsPanel client={QUERY_CLIENT} />
+    },
     pacerDevtoolsPlugin(),
     hotkeysDevtoolsPlugin()
   ]
@@ -34,17 +24,15 @@ export const Devtools = Object.assign(
   component(() => {
     const {isDev} = useSettings().useSelectValue('isDev')
 
-    return (
-      isDev && (
+    if (isDev)
+      return (
         <TanStackDevtools
           config={{
-            theme: THEME.DEFAULT_COLOR_SCHEME,
             triggerMode: 'fixed'
           }}
           {...TanStackDevtoolsProps}
         />
       )
-    )
   }),
   {
     Toggle: component(props => {
