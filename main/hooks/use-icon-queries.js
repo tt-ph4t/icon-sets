@@ -17,10 +17,6 @@ const contextQueryOptions = {
     }))
 }
 
-const selectGlobalIconCustomisations = ({draft}) => ({
-  color: draft.global.color
-})
-
 const defaultQueryOptions = pick(DEFAULT_QUERY_OPTIONS, ['select'])
 
 export const useIconQueries = (...icons) => {
@@ -28,7 +24,9 @@ export const useIconQueries = (...icons) => {
 
   const globalIconCustomisations = useCustomizedIcons
     .useStore()
-    .useSelectValue(selectGlobalIconCustomisations)
+    .useSelectValue(({draft}) => ({
+      color: draft.global.color
+    }))
 
   return pipe(
     icons,

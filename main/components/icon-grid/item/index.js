@@ -61,24 +61,36 @@ const Badge = Object.assign(
   }
 )
 
-const Svg = Object.assign(
-  component(({size = 'calc(var(--spacing) * 12)', ...props}) => {
-    const {iconId} = Context.useSelectValue('iconId')
-    const iconQuery = useIconQuery(iconId, Svg.queryOptions)
-
-    return React.cloneElement(
-      iconQuery.data,
-      {
-        height: size,
-        width: size,
+const SVG = Object.assign(
+  useRemount.with(
+    component(
+      ({
+        size = 'calc(var(--spacing) * 12)',
+        [useRemount.key]: remount,
         ...props
-      },
-      <>
-        <title>{iconId}</title>
-        {iconQuery.data.props.children}
-      </>
+      }) => {
+        const {iconId} = Context.useSelectValue('iconId')
+        const iconQuery = useIconQuery(iconId, SVG.queryOptions)
+
+        return (
+          <Slot onDoubleClick={remount}>
+            {React.cloneElement(
+              iconQuery.data,
+              {
+                height: size,
+                width: size,
+                ...props
+              },
+              <>
+                <title>{iconId}</title>
+                {iconQuery.data.props.children}
+              </>
+            )}
+          </Slot>
+        )
+      }
     )
-  }),
+  ),
   {
     queryOptions: {
       select: icon => icon[buildIcon.key].to.react
@@ -91,7 +103,7 @@ export default useRemount.with(
     withMenu(
       component(props => (
         <>
-          <Svg {...props} />
+          <SVG {...props} />
           <div
             style={{
               display: 'flex',
