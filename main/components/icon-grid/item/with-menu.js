@@ -248,7 +248,7 @@ export default Component =>
                               onClick: async () => {
                                 pipe(
                                   await takumi(
-                                    (a === 'jpeg' && !iconQuery.data.palette
+                                    (a === 'jpeg' && !iconSetQuery.data.palette
                                       ? React.cloneElement
                                       : identity)(
                                       iconQuery.data[buildIcon.key].to.react,
@@ -464,6 +464,13 @@ export default Component =>
                   prompt(capitalCase(iconQuery.data.name), this.description)
                 }
               }
+            },
+            {
+              description: ICON_SET_GROUPS.Palette(iconSetQuery.data),
+              label: 'Palette',
+              popover: () => (
+                <RelatedIconSets getKey={ICON_SET_GROUPS.Palette} />
+              )
             },
             'Misc',
             {

@@ -13,7 +13,6 @@ const contextQueryOptions = {
   ...DEFAULT_QUERY_OPTIONS,
   select: iconSets =>
     mapValues(iconSets, iconSet => ({
-      palette: iconSet.palette,
       setName: iconSet.name
     }))
 }
