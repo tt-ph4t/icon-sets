@@ -230,7 +230,7 @@ export const IconGrid = Object.assign(
         style={{
           ...THEME.CARD_STYLE,
           height: 350,
-          width: 500
+          width: 550
         }}>
         <root.div {...props} />
       </Slot>

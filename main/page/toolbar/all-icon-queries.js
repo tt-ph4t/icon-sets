@@ -16,7 +16,7 @@ import {pluralize} from '../../misc/pluralize'
 import dataVersion from './data-version'
 
 const queryClientMenu = {
-  query: 'Prefetch',
+  Prefetch: 'query',
   ...QUERY_CLIENT_MENU
 }
 
@@ -67,12 +67,12 @@ export default component(() => {
         queryClientMenu,
         Object.entries,
         map(([a, b]) => ({
-          label: b,
+          label: a,
           onClick: async () => {
             await asyncBatcher.addItem(() => {
               setState({
                 iconSetPrefix: iconSet.prefix,
-                queryClientMethod: a
+                queryClientMethod: b
               })
             })
           }
@@ -104,11 +104,11 @@ export default component(() => {
                 queryClientMenu,
                 Object.entries,
                 map(([a, b]) => ({
-                  label: b,
+                  label: a,
                   onClick: async () => {
                     await asyncBatcher.addItem(() => {
                       mapValues(iconSets, iconSet => {
-                        queryClientSync(a, iconSet)
+                        queryClientSync(b, iconSet)
                       })
                     })
                   }

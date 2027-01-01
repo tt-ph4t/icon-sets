@@ -26,13 +26,13 @@ export const ICON_CACHE = new LRUCache({
 export const QUERY_CLIENT = new QueryClient()
 
 export const QUERY_CLIENT_MENU = deepFreeze({
-  refetchQueries: 'Refetch',
+  Refetch: 'refetchQueries',
   // eslint-disable-next-line perfectionist/sort-objects
-  invalidateQueries: 'Invalidate',
-  resetQueries: 'Reset',
+  Invalidate: 'invalidateQueries',
+  Reset: 'resetQueries',
   // eslint-disable-next-line perfectionist/sort-objects
-  cancelQueries: 'Cancel',
-  removeQueries: 'Remove'
+  Cancel: 'cancelQueries',
+  Remove: 'removeQueries'
 })
 
 export const EMPTY = deepFreeze({

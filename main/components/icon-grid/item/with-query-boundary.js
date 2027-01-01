@@ -37,9 +37,9 @@ export default Component =>
           QUERY_CLIENT_MENU,
           Object.entries,
           map(([a, b]) => ({
-            label: b,
+            label: a,
             onClick: async () => {
-              await queryClient[a]({
+              await queryClient[b]({
                 exact: true,
                 queryKey: [iconId]
               })

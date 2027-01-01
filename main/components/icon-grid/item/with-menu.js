@@ -285,6 +285,13 @@ export default Component =>
                 {
                   label: 'Customisation',
                   menu: [
+                    {
+                      label: 'Reset',
+                      onClick: () => {
+                        customizedIcons.delete(context.iconId)
+                      }
+                    },
+                    true,
                     'Rotate',
                     ...rotate.values.map(value => ({
                       checked: value === iconCustomisations.rotate,
@@ -312,26 +319,7 @@ export default Component =>
                           }
                         }
                       })
-                    ),
-                    'More',
-                    {
-                      label: 'Restart animations', // ?
-                      onClick: () => {
-                        customizedIcons.set(context.iconId, () => ({
-                          wrapSvgContentStart: `<!-- ${crypto.randomUUID()} -->`
-                        }))
-                      }
-                    },
-                    {
-                      disabled: true,
-                      label: 'Color'
-                    },
-                    {
-                      label: 'Reset',
-                      onClick: () => {
-                        customizedIcons.delete(context.iconId)
-                      }
-                    }
+                    )
                   ]
                 },
                 'Favorite',
