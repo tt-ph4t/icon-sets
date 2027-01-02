@@ -2,8 +2,8 @@ import {isEmptyString, isSymbol} from '@sindresorhus/is'
 import {useQuery} from '@tanstack/react-query'
 import {isEqual} from '@ver0/deep-equal'
 import {VscodeToolbarContainer} from '@vscode-elements/react-elements'
-import {compact, toMerged} from 'es-toolkit'
-import {filter, map, pipe, take} from 'es-toolkit/fp'
+import {toMerged} from 'es-toolkit'
+import {compact, filter, map, pipe, take} from 'es-toolkit/fp'
 import {some} from 'es-toolkit/fp/iterator'
 
 import {Collapsible} from '../../../components/collapsible'
@@ -37,7 +37,7 @@ const matchesIconTheme = (icon, theme) =>
     ? !pipe(
         theme.list,
         Object.keys,
-        compact,
+        compact(),
         some(value =>
           matchesIconTheme(icon, {
             ...theme,
