@@ -72,157 +72,169 @@ const noIcons = (
 
 export const IconGrid = Object.assign(
   useRemount.with(
-    component(({children, iconIds, [useRemount.key]: remount, ...props}) => {
-      iconIds = useMemo(() => filterValidIconIds(iconIds), [iconIds])
+    component(
+      ({
+        children,
+        iconIds,
+        searchTerm,
+        [useRemount.key]: remount,
+        ...props
+      }) => {
+        iconIds = useMemo(() => filterValidIconIds(iconIds), [iconIds])
 
-      const favoritedIcons = useFavoritedIcons()
-      const filteredIconIds = useFilteredIconIds(iconIds)
+        const favoritedIcons = useFavoritedIcons()
+        const filteredIconIds = useFilteredIconIds(iconIds, searchTerm)
 
-      const [state, setState] = useSetState({
-        iconIds
-      })
+        const [state, setState] = useSetState({
+          iconIds
+        })
 
-      const batcher = useBatcher(
-        items => {
-          setState(state => ({
-            iconIds: last(items)(state.iconIds)
-          }))
-        },
-        {
-          wait: 300
-        }
-      )
+        const batcher = useBatcher(
+          items => {
+            setState(state => ({
+              iconIds: last(items)(state.iconIds)
+            }))
+          },
+          {
+            wait: 300
+          }
+        )
 
-      const hasFilteredIconIds = hasValues(filteredIconIds)
+        const hasFilteredIconIds = hasValues(filteredIconIds)
 
-      useEffect(() => {
-        batcher.addItem(() => filteredIconIds)
-      }, [filteredIconIds])
+        useEffect(() => {
+          batcher.addItem(() => filteredIconIds)
+        }, [filteredIconIds])
 
-      return (
-        <div
-          style={{
-            '--size': '100%',
-
-            height: 'var(--size)',
-            position: 'relative',
-            width: 'var(--size)'
-          }}>
-          <VscodeFormContainer
+        return (
+          <div
             style={{
-              position: 'absolute',
-              right: 'calc(var(--spacing) * 2)',
-              top: 0,
-              zIndex: 1
-            }}>
-            <VscodeFormGroup variant='settings-group'>
-              <VscodeFormHelper
-                style={{
-                  alignItems: 'flex-end',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  gap: 'calc(var(--spacing) * 2)'
-                }}>
-                <batcher.Subscribe
-                  selector={batcherState => pick(batcherState, ['isPending'])}>
-                  {batcherState => (
-                    <Button.Group>
-                      <Menu
-                        data={
-                          hasFilteredIconIds && [
-                            'Favorite',
-                            ...pipe(
-                              useFavoritedIcons.actions,
-                              Object.entries,
-                              map(([a, b]) => ({
-                                label: b,
-                                onClick: () => {
-                                  favoritedIcons[a](...state.iconIds)
-                                }
-                              }))
-                            ),
-                            'Sort',
-                            ...pipe(
-                              SORT_DIRECTIONS,
-                              Object.entries,
-                              map(([a, b]) => ({
-                                ...b,
-                                onClick: () => {
-                                  batcher.addItem(iconIds => sort(iconIds)[a]())
-                                }
-                              }))
-                            ),
-                            'More',
-                            ...pipe(
-                              actions,
-                              Object.entries,
-                              map(([a, b]) => ({
-                                label: sentenceCase(a),
-                                onClick: () => {
-                                  batcher.addItem(b)
-                                }
-                              }))
-                            ),
-                            {
-                              label: 'Sample',
-                              onClick: () => {
-                                batcher.addItem(() =>
-                                  sampleSize(filteredIconIds, 1)
-                                )
-                              }
-                            },
-                            true,
-                            {
-                              description: prettyBytes(0),
-                              label: 'Download'
-                            }
-                          ]
-                        }
-                        render={
-                          <Button.Group.Item>
-                            {pluralize(state.iconIds, 'icon')}
-                          </Button.Group.Item>
-                        }
-                      />
-                      <Button.Group.Item
-                        icon={remount.icon}
-                        onClick={remount}
-                        secondary={!batcherState.isPending}
-                      />
-                    </Button.Group>
-                  )}
-                </batcher.Subscribe>
-                {children}
-              </VscodeFormHelper>
-            </VscodeFormGroup>
-          </VscodeFormContainer>
-          {hasFilteredIconIds ? (
-            <Grid
-              colWidth={100}
-              count={state.iconIds.length}
-              renderItem={(...[, {context}]) => {
-                const iconId = state.iconIds[context.index]
+              '--size': '100%',
 
-                if (validateIconId(iconId))
-                  return (
-                    <div
-                      style={{
-                        alignItems: 'center',
-                        display: 'flex',
-                        justifyContent: 'center'
-                      }}>
-                      <Item iconId={iconId} index={context.index} />
-                    </div>
-                  )
-              }}
-              {...props}
-            />
-          ) : (
-            noIcons
-          )}
-        </div>
-      )
-    })
+              height: 'var(--size)',
+              position: 'relative',
+              width: 'var(--size)'
+            }}>
+            <VscodeFormContainer
+              style={{
+                position: 'absolute',
+                right: 'calc(var(--spacing) * 2)',
+                top: 0,
+                zIndex: 1
+              }}>
+              <VscodeFormGroup variant='settings-group'>
+                <VscodeFormHelper
+                  style={{
+                    alignItems: 'flex-end',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: 'calc(var(--spacing) * 2)'
+                  }}>
+                  <batcher.Subscribe
+                    selector={batcherState =>
+                      pick(batcherState, ['isPending'])
+                    }>
+                    {batcherState => (
+                      <Button.Group>
+                        <Menu
+                          data={
+                            hasFilteredIconIds && [
+                              'Favorite',
+                              ...pipe(
+                                useFavoritedIcons.actions,
+                                Object.entries,
+                                map(([a, b]) => ({
+                                  label: b,
+                                  onClick: () => {
+                                    favoritedIcons[a](...state.iconIds)
+                                  }
+                                }))
+                              ),
+                              'Sort',
+                              ...pipe(
+                                SORT_DIRECTIONS,
+                                Object.entries,
+                                map(([a, b]) => ({
+                                  ...b,
+                                  onClick: () => {
+                                    batcher.addItem(iconIds =>
+                                      sort(iconIds)[a]()
+                                    )
+                                  }
+                                }))
+                              ),
+                              'More',
+                              ...pipe(
+                                actions,
+                                Object.entries,
+                                map(([a, b]) => ({
+                                  label: sentenceCase(a),
+                                  onClick: () => {
+                                    batcher.addItem(b)
+                                  }
+                                }))
+                              ),
+                              {
+                                label: 'Sample',
+                                onClick: () => {
+                                  batcher.addItem(() =>
+                                    sampleSize(filteredIconIds, 1)
+                                  )
+                                }
+                              },
+                              true,
+                              {
+                                description: prettyBytes(0),
+                                label: 'Download'
+                              }
+                            ]
+                          }
+                          render={
+                            <Button.Group.Item>
+                              {pluralize(state.iconIds, 'icon')}
+                            </Button.Group.Item>
+                          }
+                        />
+                        <Button.Group.Item
+                          icon={remount.icon}
+                          onClick={remount}
+                          secondary={!batcherState.isPending}
+                        />
+                      </Button.Group>
+                    )}
+                  </batcher.Subscribe>
+                  {children}
+                </VscodeFormHelper>
+              </VscodeFormGroup>
+            </VscodeFormContainer>
+            {hasFilteredIconIds ? (
+              <Grid
+                colWidth={100}
+                count={state.iconIds.length}
+                renderItem={(...[, {context}]) => {
+                  const iconId = state.iconIds[context.index]
+
+                  if (validateIconId(iconId))
+                    return (
+                      <div
+                        style={{
+                          alignItems: 'center',
+                          display: 'flex',
+                          justifyContent: 'center'
+                        }}>
+                        <Item iconId={iconId} index={context.index} />
+                      </div>
+                    )
+                }}
+                {...props}
+              />
+            ) : (
+              noIcons
+            )}
+          </div>
+        )
+      }
+    )
   ),
   {
     PopoverStyle: component(props => (

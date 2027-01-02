@@ -1,6 +1,6 @@
 import {isString} from '@sindresorhus/is'
 import {useBatchedCallback} from '@tanstack/react-pacer'
-import {last} from 'es-toolkit'
+import {last, pipe} from 'es-toolkit/fp'
 
 import {useCallback} from '../../hooks/use-callback'
 import {isWordChar} from '../../misc'
@@ -8,17 +8,19 @@ import {withImmerAtom} from '../../misc/with-immer-atom'
 
 const context = {
   default: '',
-  isDefault: value => value === context.default,
-  parse: value =>
-    isString(value)
-      ? context.isDefault(value) || isWordChar(value)
-        ? value
-        : context.parse(value.slice(1))
+  isDefault: a => a === context.default,
+  parse: a =>
+    isString(a)
+      ? context.isDefault(a) || isWordChar(a)
+        ? a
+        : context.parse(a.slice(1))
       : context.default
 }
 
+const key = Symbol()
+
 const useStore = withImmerAtom({
-  current: context.default
+  [key]: context.default
 })
 
 export default () => {
@@ -27,10 +29,12 @@ export default () => {
   return {
     ...context,
     set: useBatchedCallback(items => {
-      store.set(({draft}) => {
-        draft.current = context.parse(last(items))
+      pipe(items, last(), context.parse, a => {
+        store.set(({draft}) => {
+          draft[key] = a
+        })
       })
     }),
-    useValue: useCallback(() => store.useSelectValue('current').current)
+    useValue: useCallback(() => store.useSelectValue(key)[key])
   }
 }

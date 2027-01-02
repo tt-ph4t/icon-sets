@@ -104,6 +104,30 @@ const RelatedIconSets = Object.assign(
     )
   }),
   {
+    Alias: Object.assign(
+      component(props => {
+        const query = useQuery(RelatedIconSets.Alias.queryOptions)
+
+        return (
+          <IconGrid.PopoverStyle>
+            <IconGrid iconIds={query.data} {...props} />
+          </IconGrid.PopoverStyle>
+        )
+      }),
+      {
+        queryOptions: {
+          ...DEFAULT_QUERY_OPTIONS,
+          select: iconSets =>
+            pipe(
+              iconSets,
+              Object.values,
+              flatMapDeep(iconSet =>
+                iconSet.icons.map(icon => getId(iconSet.prefix, icon))
+              )
+            )
+        }
+      }
+    ),
     Character: component(({character}) => {
       const query = useQuery({
         ...DEFAULT_QUERY_OPTIONS,
@@ -591,21 +615,17 @@ export default Component =>
             {
               description: iconAliases.length,
               label: 'Alias',
-              menu: iconAliases.flatMap(iconAlias => [
-                capitalCase(iconAlias),
-                {
-                  label: 'View',
-                  onClick: () => {
-                    prompt(undefined, iconAlias)
-                  }
-                },
-                {
-                  label: 'Search',
-                  onClick: () => {
-                    searchTerm.set(iconAlias)
-                  }
-                }
-              ])
+              popover: () => (
+                <Tabs.Card
+                  data={iconAliases.reduce((a, b) => {
+                    a[capitalCase(b)] = {
+                      render: () => <RelatedIconSets.Alias searchTerm={b} />
+                    }
+
+                    return a
+                  }, {})}
+                />
+              )
             },
             {
               description: iconSetQuery.data.version,
