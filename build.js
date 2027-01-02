@@ -52,8 +52,10 @@ fs.mkdirSync(dataDir);
 
 const collections = await lookupCollections();
 
+let totalIconCount = 0;
+
 const progressBar = new ProgressBar(
-  ":current/:total icon sets :percent :etas | :iconSetName (:iconCount icons)",
+  ":current/:total icon sets (:totalIconCount icons) :percent :etas | :iconSetName (:iconCount icons)",
   {
     total: size(collections),
   },
@@ -128,9 +130,14 @@ writeFileSync(
             },
           ];
 
+          const iconCount = size(iconSetEntry[1].icons);
+
+          totalIconCount += iconCount;
+
           progressBar.tick({
             iconSetName: iconSetEntry[1].name,
-            iconCount: size(iconSetEntry[1].icons),
+            iconCount,
+            totalIconCount,
           });
 
           return iconSetEntry;
