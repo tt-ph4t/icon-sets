@@ -111,7 +111,7 @@ writeFileSync(
                 sentenceCase(a ?? ""),
               ),
               tags: sort(iconSet.info.tags ?? []).asc(),
-              version: iconSet.info.version ?? "None",
+              version: iconSet.info.version ?? "",
               prefixes: iconSet.prefixes ?? {},
               ...pipe(
                 iconSet,
